@@ -1,0 +1,78 @@
+{
+  "$schema": "./schema.json",
+  "world": {
+    "step": 1,
+    "world_size": {
+      "height": 100,
+      "width": 100
+    },
+    "electrodes": [
+      {
+        "id": "0",
+        "name": "electrode0",
+        "position": {
+          "x": 25,
+          "y": 25
+        },
+        "contour": [
+          {
+            "x": -10,
+            "y": 10
+          },
+          {
+            "x": 10,
+            "y": 10
+          },
+          {
+            "x": 10,
+            "y": -10
+          },
+          {
+            "x": -10,
+            "y": -10
+          },
+          {
+            "x": -10,
+            "y": 10
+          }
+        ],
+        "potential": 1000
+      },
+      {
+        "id": "1",
+        "name": "electrode1",
+        "position": {
+          "x": -25,
+          "y": -25
+        },
+        "contour": [
+          {
+            "x": -10,
+            "y": 10
+          },
+          {
+            "x": 10,
+            "y": 10
+          },
+          {
+            "x": 10,
+            "y": -10
+          },
+          {
+            "x": -10,
+            "y": -10
+          },
+          {
+            "x": -10,
+            "y": 10
+          }
+        ],
+        "potential": 1000
+      }
+    ]
+  },
+  "solver_method": "FDM",
+  "boundary_rule": "dirichlet",
+  "max_iterations": 100000,
+  "tolerance": 1e-3
+}

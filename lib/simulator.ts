@@ -1,56 +1,55 @@
-export type WorldSize = {
-  height: number;
-  width: number;
-}
+import type { Electrode, Point, WorldSize } from "./world";
+import * as fdm_dirichlet from "./solver/fdm-dirichlet";
 
-export type Position = {
-  x: number;
-  y: number;
-}
+type SolverMethod = "FDM";
+type BoundaryRule = "dirichlet";
 
-export type Contour = Position[];
-
-type Electrode = {
-  position: Position;
-  contour: Contour;
-  potential: number;
-};
-
-export type Param = {
+export type WorldParam = {
   world_size: WorldSize;
-  step: number
+  step: number;
+  electrodes: Electrode[];
 };
 
-export type Point = {
-  position: Position;
+export type BaseParam<T extends SolverMethod> = {
+  solver_method: T;
+  world: WorldParam;
+  tolerance: number;
+  max_iterations: number;
+};
+
+export type FDMParam = BaseParam<"FDM"> & {
+  boundary_rule: BoundaryRule;
+};
+
+export type Param = FDMParam;
+
+export type PotentialPoint = {
+  position: Point;
   potential: number;
-}
+};
 
 export type Result = {
-  world_size: WorldSize;
-  step: number
-  points: Point[];
+  iterations: number;
+  potentials: PotentialPoint[];
+};
+
+export type Output = {
+  param: Param;
+  result: Result;
 }
 
-export function fdm_solver({ world_size, step }: Param) {
-  const nx = Math.floor(world_size.width / step);
-  const ny = Math.floor(world_size.height / step);
-  const x_offset = step * nx / 2;
-  const y_offset = step * ny / 2;
-  let points: Point[] = []
-  for (let i = 0; i < ny; i++) {
-    for (let j = 0; j < nx; j++) {
-      points.push({
-        position: { x: j * step - x_offset, y: i * step - y_offset },
-        potential: j * i,
-      });
-    }
+export function simulator(param: Param): Output {
+  let result: Result;
+  switch (param.solver_method) {
+    case "FDM":
+      switch (param.boundary_rule) {
+        case "dirichlet":
+          result = fdm_dirichlet.solver(
+            param.world,
+            param.tolerance,
+            param.max_iterations,
+          );
+      }
   }
-  // 計算
-  return {
-    world_size,
-    step,
-    points,
-  };
+  return { param, result };
 }
-

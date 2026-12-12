@@ -1,7 +1,7 @@
-import { PolygonLayer } from "@deck.gl/layers";
-import type { Material, Position } from "@lib/simulator";
+// import { PolygonLayer } from "@deck.gl/layers";
+// import type { Material, Position } from "@lib/simulator";
 
-export type MaterialContourConfig = {}
+export type MaterialContourConfig = {};
 
 // export function material_contour_layer(config: MaterialContourConfig): PolygonLayer {
 //   const material: Material = {

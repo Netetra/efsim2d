@@ -1,0 +1,179 @@
+{
+  "$ref": "#/definitions/Output",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Contour": {
+      "items": {
+        "$ref": "#/definitions/Point"
+      },
+      "type": "array"
+    },
+    "Electrode": {
+      "additionalProperties": false,
+      "properties": {
+        "contour": {
+          "$ref": "#/definitions/Contour"
+        },
+        "id": {
+          "$ref": "#/definitions/MaterialId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/definitions/Point"
+        },
+        "potential": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "contour",
+        "id",
+        "name",
+        "position",
+        "potential"
+      ],
+      "type": "object"
+    },
+    "FDMParam": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary_rule": {
+          "const": "dirichlet",
+          "type": "string"
+        },
+        "max_iterations": {
+          "type": "number"
+        },
+        "solver_method": {
+          "const": "FDM",
+          "type": "string"
+        },
+        "tolerance": {
+          "type": "number"
+        },
+        "world": {
+          "$ref": "#/definitions/WorldParam"
+        }
+      },
+      "required": [
+        "boundary_rule",
+        "max_iterations",
+        "solver_method",
+        "tolerance",
+        "world"
+      ],
+      "type": "object"
+    },
+    "MaterialId": {
+      "type": "string"
+    },
+    "Output": {
+      "additionalProperties": false,
+      "properties": {
+        "param": {
+          "$ref": "#/definitions/Param"
+        },
+        "result": {
+          "$ref": "#/definitions/Result"
+        }
+      },
+      "required": [
+        "param",
+        "result"
+      ],
+      "type": "object"
+    },
+    "Param": {
+      "$ref": "#/definitions/FDMParam"
+    },
+    "Point": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "Result": {
+      "additionalProperties": false,
+      "properties": {
+        "iterations": {
+          "type": "number"
+        },
+        "potentials": {
+          "items": {
+            "additionalProperties": false,
+            "properties": {
+              "position": {
+                "$ref": "#/definitions/Point"
+              },
+              "potential": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "position",
+              "potential"
+            ],
+            "type": "object"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "iterations",
+        "potentials"
+      ],
+      "type": "object"
+    },
+    "WorldParam": {
+      "additionalProperties": false,
+      "properties": {
+        "electrodes": {
+          "items": {
+            "$ref": "#/definitions/Electrode"
+          },
+          "type": "array"
+        },
+        "step": {
+          "type": "number"
+        },
+        "world_size": {
+          "$ref": "#/definitions/WorldSize"
+        }
+      },
+      "required": [
+        "world_size",
+        "step",
+        "electrodes"
+      ],
+      "type": "object"
+    },
+    "WorldSize": {
+      "additionalProperties": false,
+      "properties": {
+        "height": {
+          "type": "number"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "height",
+        "width"
+      ],
+      "type": "object"
+    }
+  }
+}

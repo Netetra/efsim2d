@@ -1,4 +1,4 @@
 allowBuilds:
-  '@vaadin/vaadin-usage-statistics': true
+  "@vaadin/vaadin-usage-statistics": true
   es5-ext: true
   esbuild: true
