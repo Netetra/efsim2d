@@ -1,45 +1,30 @@
-import { simulator, type Param } from "@lib/simulator";
-import { View } from "./components/app/view";
+import { Flex } from "@chakra-ui/react";
+import { useEffect, useState } from "react";
+import { simulator, type Result } from "@lib/simulator";
+import { ViewContainer } from "@src/components/app/view";
+import { SideBar } from "@src/components/app/sidebar";
+import { useParam } from "@src/hooks/param";
+import { useLoading } from "@src/hooks/loading";
 
 export default function App() {
-  const param: Param = {
-    solver_method: "FDM",
-    boundary_rule: "dirichlet",
-    tolerance: 1e-6,
-    max_iterations: 10000,
-    world: {
-      world_size: { height: 100, width: 100 },
-      step: 1,
-      electrodes: [
-        {
-          id: "electrodes0",
-          name: "electrode",
-          position: { x: -25, y: -25 },
-          contour: [
-            { x: -5, y: -5 },
-            { x: 5, y: -5 },
-            { x: 5, y: 5 },
-            { x: -5, y: 5 },
-            { x: -5, y: -5 },
-          ],
-          potential: 10
-        },
-        {
-          id: "electrodes1",
-          name: "electrode",
-          position: { x: 25, y: 25 },
-          contour: [
-            { x: -5, y: -5 },
-            { x: 5, y: -5 },
-            { x: 5, y: 5 },
-            { x: -5, y: 5 },
-            { x: -5, y: -5 },
-          ],
-          potential: -10
-        }
-      ],
+  const { param } = useParam();
+  const { isLoading, setIsLoading } = useLoading();
+  const [result, setResult] = useState<Result | null>(null);
+  useEffect(() => {
+    if (isLoading) {
+      const simulation = async () => {
+        const output = await simulator(param);
+        // await new Promise((resolve) => setTimeout(resolve, 3000));
+        setResult(output.result);
+        setIsLoading(false);
+      }
+      simulation();
     }
-  };
-  const output = simulator(param);
-  return <View data={output} grid_enabled={true} padding_ratio={0.8} />;
+  }, [isLoading]);
+  return (
+    <Flex direction="row" height="100dvh" width="100vw">
+      <SideBar/>
+      <ViewContainer data={{ param, result }} padding_ratio={0.8} />
+    </Flex>
+  );
 }

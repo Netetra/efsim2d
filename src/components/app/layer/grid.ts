@@ -2,6 +2,7 @@ import type { Position } from "deck.gl";
 import { LineLayer } from "@deck.gl/layers";
 import type { WorldSize } from "@lib/world";
 import type { LineStyle } from "@src/components/app/layer";
+import type { WorldParam } from "@lib/simulator";
 
 type GridLine = {
   from: Position;
@@ -52,15 +53,17 @@ function grid_lines(
   const hw = (world_size.width / 2) + (simulation_step / 2);
   const hh = (world_size.height / 2) + (simulation_step / 2);
   const lines: GridLine[] = [];
+  // eslint-disable-next-line no-constant-condition
   for (let i = 1; true; i++) {
-    let gx = grid_step * i;
+    const gx = grid_step * i;
     if (gx > hw) break;
     const grid_style = (i % 10) === 0 ? majar_style : minor_style;
     lines.push({ from: [gx, hh], to: [gx, -hh], style: grid_style });
     lines.push({ from: [-gx, hh], to: [-gx, -hh], style: grid_style });
   }
+  // eslint-disable-next-line no-constant-condition
   for (let i = 1; true; i++) {
-    let gy = grid_step * i;
+    const gy = grid_step * i;
     if (gy > hh) break;
     const grid_style = (i % 10) === 0 ? majar_style : minor_style;
     lines.push({ from: [hw, gy], to: [-hw, gy], style: grid_style });
@@ -80,25 +83,25 @@ export type GridLayerConfig = {
 };
 
 export function grid_layer(
-  world_size: WorldSize,
+  grid_enabled: boolean,
+  world: WorldParam,
   grid_step: number,
-  simulation_step: number,
   config: GridLayerConfig,
 ): LineLayer {
   const lines: GridLine[] = [
-    ...axis_lines(world_size, simulation_step, config.x_axis_style, config.y_axis_style),
-    ...boarder_lines(world_size, simulation_step, config.boarder_style),
+    ...axis_lines(world.world_size, world.step, config.x_axis_style, config.y_axis_style),
+    ...boarder_lines(world.world_size, world.step, config.boarder_style),
     ...grid_lines(
-      world_size,
+      world.world_size,
       grid_step,
-      simulation_step,
+      world.step,
       config.grid_style.minor,
       config.grid_style.majar,
     ),
   ];
   return new LineLayer({
     id: "grid-layer",
-    data: lines,
+    data: grid_enabled ? lines : [],
     getSourcePosition: (d) => d.from,
     getTargetPosition: (d) => d.to,
     getColor: (d) => d.style.color,

@@ -1,3 +1,4 @@
+import DeckGL from "@deck.gl/react";
 import {
   Layer,
   OrthographicView,
@@ -5,21 +6,38 @@ import {
   type PickingInfo,
   type ViewStateChangeParameters,
 } from "@deck.gl/core";
-import DeckGL from "@deck.gl/react";
-import { _ScaleWidget, FullscreenWidget, InfoWidget, ResetViewWidget, ZoomWidget } from "@deck.gl/widgets";
-import { Box } from "@chakra-ui/react";
-import { useCallback, useState } from "react";
-import { grid_layer } from "./layer/grid";
-import type { Output, PotentialPoint } from "@lib/simulator";
-import { GRID_LAYER_CONFIG } from "@src/config";
-import { electric_potential_layer } from "./layer/electric-potential";
+import {
+  FullscreenWidget,
+  IconWidget,
+  InfoWidget,
+  LoadingWidget,
+  ResetViewWidget,
+  ScreenshotWidget,
+  ZoomWidget
+} from "@deck.gl/widgets";
 import '@deck.gl/widgets/stylesheet.css';
-import { potential_tooltip } from "./potential-tooltip";
+import { useCallback, useState } from "react";
+import { Box, Center, Spinner, Text, VStack } from "@chakra-ui/react";
+import type { Output } from "@lib/simulator";
+import {
+  grid_layer,
+  material_contour_layer,
+  electric_potential_layer
+} from "@src/components/app/layer";
+import { potential_tooltip } from "@src/components/app/potential-tooltip";
+import { GRID_LAYER_CONFIG, MATERIAL_CONTOUR_LAYER_CONFIG } from "@src/config";
+import { useLoading } from "@src/hooks/loading";
 
 export interface ViewProps {
   data: Output;
-  grid_enabled: boolean;
   padding_ratio: number;
+}
+
+function get_tooltip(info: PickingInfo): any {
+  if (!info.object) return null;
+  return {
+    html: potential_tooltip(info.object)
+  };
 }
 
 function zoom_to_step(zoom: number): number {
@@ -30,35 +48,41 @@ function zoom_to_step(zoom: number): number {
   return 1000;
 }
 
-export function View({ data, grid_enabled }: ViewProps) {
+function View({ data }: ViewProps) {
   const [viewState, setViewState] = useState<OrthographicViewState>({
     target: [0, 0],
     zoom: 0,
   });
+  const [gridEnabled, setGridEnabled] = useState(true);
   const view = new OrthographicView({
     id: "simulation-view",
     flipY: false,
   });
   const layers: Layer[] = [
     electric_potential_layer(data),
+    grid_layer(
+      gridEnabled,
+      data.param.world,
+      zoom_to_step(viewState.zoom as number),
+      GRID_LAYER_CONFIG,
+    ),
+    material_contour_layer(data.param.world, MATERIAL_CONTOUR_LAYER_CONFIG),
   ];
-  if (grid_enabled) layers.push(grid_layer(
-    data.param.world.world_size,
-    zoom_to_step(viewState.zoom as number),
-    data.param.world.step,
-    GRID_LAYER_CONFIG,
-  ))
+  // layers.push(electric_field_layer(data));
   const widgets = [
     new ResetViewWidget({}),
     new FullscreenWidget({}),
     new ZoomWidget({}),
+    new ScreenshotWidget({}),
+    new LoadingWidget({}),
+    new IconWidget({
+      icon: "../../../assets/grid_icon.png",
+      label: "Switch grid",
+      onClick: () => setGridEnabled((prev) => !prev),
+    }),
     new InfoWidget({
       mode: 'hover',
-      getTooltip: (info: PickingInfo<PotentialPoint>) =>
-        info.object && {
-          html: potential_tooltip(info.object),
-          text:"hello"
-        },
+      getTooltip: info => get_tooltip(info),
       arrow: false,
       style: {
         color: "#18181b",
@@ -68,7 +92,7 @@ export function View({ data, grid_enabled }: ViewProps) {
         borderRadius: "0.375rem",
       }
     })
-    
+
   ];
   const onViewStateChange = useCallback(
     ({ viewState: vs }: ViewStateChangeParameters) => {
@@ -77,20 +101,40 @@ export function View({ data, grid_enabled }: ViewProps) {
     [],
   );
   return (
-    <Box>
-      <DeckGL
-        views={view}
-        viewState={viewState}
-        onViewStateChange={onViewStateChange}
-        controller={true}
-        layers={layers}
-        style={{
-          height: "100%",
-          width: "100%",
-          background: "black",
-        }}
-        widgets={widgets}
-      />
+    <DeckGL
+      views={view}
+      viewState={viewState}
+      onViewStateChange={onViewStateChange}
+      controller={true}
+      layers={layers}
+      style={{
+        height: "100%",
+        width: "100%",
+        background: "#303030",
+      }}
+      widgets={widgets}
+    />
+  );
+}
+
+export type Props = ViewProps & {};
+
+export function ViewContainer({ data, padding_ratio }: Props) {
+  const { isLoading } = useLoading();
+  return (
+    <Box flex="1" position="relative" color="">
+      <View data={data} padding_ratio={padding_ratio} />
+      {
+        isLoading &&
+        <Box pos="absolute" inset="0" bg="gray.800/50">
+          <Center h="full">
+            <VStack>
+            <Spinner color="teal.200" size="xl" />
+            <Text color="teal.200">Calculating...</Text>
+            </VStack>
+          </Center>
+        </Box>
+      }
     </Box>
   );
 }

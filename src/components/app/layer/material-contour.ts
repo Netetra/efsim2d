@@ -1,30 +1,29 @@
-// import { PolygonLayer } from "@deck.gl/layers";
-// import type { Material, Position } from "@lib/simulator";
+import { PolygonLayer } from "@deck.gl/layers";
+import type { WorldParam } from "@lib/simulator";
+import type { Material, Point } from "@lib/world";
+import type { LineStyle } from ".";
+import type { Color } from "deck.gl";
 
-export type MaterialContourConfig = {};
+export type MaterialContourConfig = {
+  line_style: LineStyle;
+  fill_color: Color;
+};
 
-// export function material_contour_layer(config: MaterialContourConfig): PolygonLayer {
-//   const material: Material = {
-//     position: { x: 0, y: 0 },
-//     contour: [
-//       { x: -1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 0 }, { x: -1, y: 0 }
-//     ]
-//   };
-//   const datas = [
-//     { material: material, population: 1, area: 0 }
-//   ];
-//   return new PolygonLayer({
-//     id: 'material-contour-layer',
-//     data: datas,
-//     getPolygon: d => d.material.contour.map(
-//       (p: Position) => [d.material.position.x + p.x, d.material.position.y + p.y]
-//     ),
-//     getLineColor: [255, 0, 255],
-//     getLineWidth: 3,
-//     lineWidthUnits: "pixels",
-//     lineWidthMinPixels: 1,
-//     pickable: true,
-//     filled: false,
-//     coordinateSystem: "cartesian"
-//   })
-// }
+export function material_contour_layer(world: WorldParam, config: MaterialContourConfig): PolygonLayer {
+  return new PolygonLayer({
+    id: 'material-contour-layer',
+    data: world.electrodes,
+    getPolygon: (d: Material) => d.contour.map(
+      (p: Point) => [d.position.x + p.x, d.position.y + p.y]
+    ),
+    getFillColor: config.fill_color,
+    getLineColor: config.line_style.color,
+    getLineWidth: config.line_style.width,
+    lineJointRounded: true,
+    lineWidthUnits: "pixels",
+    lineWidthMinPixels: 1,
+    pickable: true,
+    filled: true,
+    coordinateSystem: "cartesian"
+  })
+}

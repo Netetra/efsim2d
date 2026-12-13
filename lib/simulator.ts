@@ -1,5 +1,7 @@
+import { wrap } from "comlink";
 import type { Electrode, Point, WorldSize } from "./world";
-import * as fdm_dirichlet from "./solver/fdm-dirichlet";
+import FDMDirichletWorker from "./solver/fdm-dirichlet?worker";
+import type { FDMDirichletApi } from "./solver/fdm-dirichlet";
 
 type SolverMethod = "FDM";
 type BoundaryRule = "dirichlet";
@@ -35,16 +37,18 @@ export type Result = {
 
 export type Output = {
   param: Param;
-  result: Result;
+  result: Result | null;
 }
 
-export function simulator(param: Param): Output {
+export async function simulator(param: Param): Promise<Output> {
   let result: Result;
   switch (param.solver_method) {
     case "FDM":
       switch (param.boundary_rule) {
         case "dirichlet":
-          result = fdm_dirichlet.solver(
+          const worker = new FDMDirichletWorker();
+          const api = wrap<FDMDirichletApi>(worker);
+          result = await api.solver(
             param.world,
             param.tolerance,
             param.max_iterations,
