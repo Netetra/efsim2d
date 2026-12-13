@@ -27,6 +27,7 @@ import {
 import { potential_tooltip } from "@src/components/app/potential-tooltip";
 import { GRID_LAYER_CONFIG, MATERIAL_CONTOUR_LAYER_CONFIG } from "@src/config";
 import { useLoading } from "@src/hooks/loading";
+import grid_icon from "@src/assets/grid_icon.png"
 
 export interface ViewProps {
   data: Output;
@@ -76,7 +77,7 @@ function View({ data }: ViewProps) {
     new ScreenshotWidget({}),
     new LoadingWidget({}),
     new IconWidget({
-      icon: "../../../assets/grid_icon.png",
+      icon: grid_icon,
       label: "Switch grid",
       onClick: () => setGridEnabled((prev) => !prev),
     }),
