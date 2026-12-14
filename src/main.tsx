@@ -4,6 +4,7 @@ import App from "./App.tsx";
 import { Provider } from "@src/components/ui/provider.tsx";
 import { LoadingProvider } from "./hooks/loading.tsx";
 import { ParamProvider } from "./hooks/param.tsx";
+import { ResultProvider } from "./hooks/result.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
@@ -12,9 +13,11 @@ createRoot(document.getElementById("root")!).render(
       enableSystem={false}
     >
       <ParamProvider>
-        <LoadingProvider>
-          <App />
-        </LoadingProvider>
+        <ResultProvider>
+          <LoadingProvider>
+            <App />
+          </LoadingProvider>
+        </ResultProvider>
       </ParamProvider>
     </Provider>
   </StrictMode>,

@@ -3,8 +3,8 @@ import type { Electrode, Point, WorldSize } from "./world";
 import FDMDirichletWorker from "./solver/fdm-dirichlet?worker";
 import type { FDMDirichletApi } from "./solver/fdm-dirichlet";
 
-type SolverMethod = "FDM";
-type BoundaryRule = "dirichlet";
+export type SolverMethod = "FDM" | "FEM";
+export type BoundaryRule = "dirichlet" | "neumann";
 
 export type WorldParam = {
   world_size: WorldSize;
@@ -14,16 +14,16 @@ export type WorldParam = {
 
 export type BaseParam<T extends SolverMethod> = {
   solver_method: T;
+  boundary_rule: BoundaryRule;
   world: WorldParam;
   tolerance: number;
   max_iterations: number;
 };
 
-export type FDMParam = BaseParam<"FDM"> & {
-  boundary_rule: BoundaryRule;
-};
+export type FDMParam = BaseParam<"FDM"> & {};
+export type FEMParam = BaseParam<"FEM"> & {};
 
-export type Param = FDMParam;
+export type Param = FDMParam | FEMParam;
 
 export type PotentialPoint = {
   position: Point;
@@ -41,7 +41,7 @@ export type Output = {
 }
 
 export async function simulator(param: Param): Promise<Output> {
-  let result: Result;
+  let result: Result | null;
   switch (param.solver_method) {
     case "FDM":
       switch (param.boundary_rule) {
@@ -53,7 +53,8 @@ export async function simulator(param: Param): Promise<Output> {
             param.tolerance,
             param.max_iterations,
           );
+          return { param, result };
       }
   }
-  return { param, result };
+  return { param, result: null };
 }

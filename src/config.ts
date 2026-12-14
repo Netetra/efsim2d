@@ -33,50 +33,103 @@ export const MATERIAL_CONTOUR_LAYER_CONFIG: MaterialContourConfig = {
   }
 };
 
-export const NO_PARAM: Param = {
+export const TEST_PARAM1: Param = {
   solver_method: "FDM",
   boundary_rule: "dirichlet",
   tolerance: 1e-6,
-  max_iterations: 10000,
-  world: {
-    world_size: { height: 100, width: 100 },
-    step: 1,
-    electrodes: [],
-  }
-};
-
-export const TEST_PARAM: Param = {
-  solver_method: "FDM",
-  boundary_rule: "dirichlet",
-  tolerance: 1e-6,
-  max_iterations: 10000,
+  max_iterations: 100,
   world: {
     world_size: { height: 100, width: 100 },
     step: 0.5,
     electrodes: [
       {
-        id: "electrodes0",
-        name: "electrode",
-        position: { x: -25, y: -25 },
+        id: "electrode0",
+        name: "電極1",
+        position: { x: -21.65, y: 12.5 },
         contour: [
-          { x: -5, y: -5 },
-          { x: 5, y: -5 },
-          { x: 5, y: 5 },
-          { x: -5, y: 5 },
-          { x: -5, y: -5 },
+          { x: 0, y: 6 },
+          { x: 1.4695, y: 2.0225 },
+          { x: 5.7063, y: 1.8541 },
+          { x: 2.3776, y: -0.7725 },
+          { x: 3.5267, y: -4.8541 },
+          { x: 0, y: -2.5 },
+          { x: -3.5267, y: -4.8541 },
+          { x: -2.3776, y: -0.7725 },
+          { x: -5.7063, y: 1.8541 },
+          { x: -1.4695, y: 2.0225 },
+          { x: 0, y: 6 },
+        ],
+        potential: -10,
+      },
+      {
+        id: "electrode1",
+        name: "電極2",
+        position: { x: 21.65, y: 12.5 },
+        contour: [
+          { x: 0, y: 6 },
+          { x: 5.1962, y: -3 },
+          { x: -5.1962, y: -3 },
+          { x: 0, y: 6 },
+        ],
+        potential: 10,
+      },
+      {
+        id: "electrode2",
+        name: "電極3",
+        position: { x: 0, y: -25 },
+        contour: [
+          { x: -5.7071, y: 5 },
+          { x: -5, y: 5.7071 },
+          { x: 0, y: 0.7071 },
+          { x: 5, y: 5.7071 },
+          { x: 5.7071, y: 5 },
+          { x: 0.7071, y: 0 },
+          { x: 5.7071, y: -5 },
+          { x: 5, y: -5.7071 },
+          { x: 0, y: -0.7071 },
+          { x: -5, y: -5.7071 },
+          { x: -5.7071, y: -5 },
+          { x: -0.7071, y: 0 },
+          { x: -5.7071, y: 5 },
+        ],
+        potential: -20,
+      },
+    ]
+  }
+};
+
+export const TEST_PARAM2: Param = {
+  solver_method: "FDM",
+  boundary_rule: "dirichlet",
+  tolerance: 1e-6,
+  max_iterations: 10000,
+  world: {
+    world_size: { height: 500, width: 500 },
+    step: 2,
+    electrodes: [
+      {
+        id: "electrode0",
+        name: "電極1",
+        position: { x: 0, y: -25 },
+        contour: [
+          { x: -100, y: -5 },
+          { x: 100, y: -5 },
+          { x: 100, y: 5 },
+          { x: -100, y: 5 },
+          { x: -100, y: -5 },
         ],
         potential: 10
       },
       {
-        id: "electrodes1",
-        name: "electrode",
-        position: { x: 25, y: 25 },
+        id: "electrode1",
+        name: "電極2",
+        position: { x: 0, y: 25 },
         contour: [
-          { x: -5, y: -5 },
-          { x: 5, y: -5 },
-          { x: 5, y: 5 },
-          { x: -5, y: 5 },
-          { x: -5, y: -5 },
+          { x: -100, y: -5 },
+          { x: 100, y: -5 },
+          { x: 100, y: 5 },
+          { x: -100, y: 5 },
+          { x: -100, y: -5 },
         ],
         potential: -10
       }

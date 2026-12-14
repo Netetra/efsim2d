@@ -1,5 +1,5 @@
 import type { Param } from "@lib/simulator";
-import { NO_PARAM } from "@src/config";
+import { TEST_PARAM1 } from "@src/config";
 import { createContext, useContext, useState, type ReactNode } from "react";
 
 export type ParamContextValue = {
@@ -7,14 +7,14 @@ export type ParamContextValue = {
   setParam: (param: Param) => void;
 };
 
-export const ParamContext = createContext<ParamContextValue>({ param: NO_PARAM, setParam: (_v) => {} });
+export const ParamContext = createContext<ParamContextValue>({ param: TEST_PARAM1, setParam: (_v) => {} });
 
 type Props = {
   children: ReactNode;
 };
 
 export function ParamProvider({ children }: Props) {
-  const [param, setParam] = useState(NO_PARAM);
+  const [param, setParam] = useState(TEST_PARAM1);
   const value = { param, setParam };
   return (
     <ParamContext.Provider value={value} >

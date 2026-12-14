@@ -18,7 +18,6 @@ import {
 import '@deck.gl/widgets/stylesheet.css';
 import { useCallback, useState } from "react";
 import { Box, Center, Spinner, Text, VStack } from "@chakra-ui/react";
-import type { Output } from "@lib/simulator";
 import {
   grid_layer,
   material_contour_layer,
@@ -28,9 +27,10 @@ import { potential_tooltip } from "@src/components/app/potential-tooltip";
 import { GRID_LAYER_CONFIG, MATERIAL_CONTOUR_LAYER_CONFIG } from "@src/config";
 import { useLoading } from "@src/hooks/loading";
 import grid_icon from "@src/assets/grid_icon.png"
+import { useParam } from "@src/hooks/param";
+import { useResult } from "@src/hooks/result";
 
 export interface ViewProps {
-  data: Output;
   padding_ratio: number;
 }
 
@@ -49,7 +49,9 @@ function zoom_to_step(zoom: number): number {
   return 1000;
 }
 
-function View({ data }: ViewProps) {
+function View({}: ViewProps) {
+  const { param } = useParam();
+  const { result } = useResult();
   const [viewState, setViewState] = useState<OrthographicViewState>({
     target: [0, 0],
     zoom: 0,
@@ -60,14 +62,14 @@ function View({ data }: ViewProps) {
     flipY: false,
   });
   const layers: Layer[] = [
-    electric_potential_layer(data),
+    electric_potential_layer(param, result),
     grid_layer(
       gridEnabled,
-      data.param.world,
+      param.world,
       zoom_to_step(viewState.zoom as number),
       GRID_LAYER_CONFIG,
     ),
-    material_contour_layer(data.param.world, MATERIAL_CONTOUR_LAYER_CONFIG),
+    material_contour_layer(param.world, MATERIAL_CONTOUR_LAYER_CONFIG),
   ];
   // layers.push(electric_field_layer(data));
   const widgets = [
@@ -120,18 +122,18 @@ function View({ data }: ViewProps) {
 
 export type Props = ViewProps & {};
 
-export function ViewContainer({ data, padding_ratio }: Props) {
+export function ViewContainer({ padding_ratio }: Props) {
   const { isLoading } = useLoading();
   return (
     <Box flex="1" position="relative" color="">
-      <View data={data} padding_ratio={padding_ratio} />
+      <View padding_ratio={padding_ratio} />
       {
         isLoading &&
         <Box pos="absolute" inset="0" bg="gray.800/50">
           <Center h="full">
             <VStack>
             <Spinner color="teal.200" size="xl" />
-            <Text color="teal.200">Calculating...</Text>
+            <Text color="teal.200">計算中...</Text>
             </VStack>
           </Center>
         </Box>

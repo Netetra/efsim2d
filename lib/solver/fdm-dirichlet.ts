@@ -65,7 +65,7 @@ const api = {
           : 0;
         const potential = 0.25 * (pn + ps + pe + pw);
         const error = potential - potentials[index];
-        potentials[index] = potentials[index] + (1.5 * error);
+        potentials[index] = potentials[index] + (1.8 * error);
         const abs_error = Math.abs(error);
         if (max_error < abs_error) max_error = abs_error;
       }

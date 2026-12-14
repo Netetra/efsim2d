@@ -22,7 +22,7 @@ export function material_contour_layer(world: WorldParam, config: MaterialContou
     lineJointRounded: true,
     lineWidthUnits: "pixels",
     lineWidthMinPixels: 1,
-    pickable: true,
+    pickable: false,
     filled: true,
     coordinateSystem: "cartesian"
   })
