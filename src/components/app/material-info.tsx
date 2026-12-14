@@ -12,19 +12,20 @@ export function ElectrodeInfo({}: ElectrodeProps) {
   const { isLoading } = useLoading();
   return (
     <>
-      {param.world.electrodes.map((electrode, index) => (
-        <Card.Root key={electrode.id ?? index} m="4">
+      {param.world.electrodes.map((electrode) => (
+        <Card.Root key={electrode.id} m="4">
           <Card.Body gap="2" padding="4">
             <Card.Title mt="1">{electrode.name}</Card.Title>
             <HStack>
               <InputGroup startAddon="X" endAddon="mm">
                 <NumberInput
-                  value={param.world.electrodes[index].position.x}
+                  value={electrode.position.x}
                   disabled={isLoading}
                   onChange={(n) => {
                     setParam(
                       produce(param, (draft: Draft<Param>) => {
-                        draft.world.electrodes[index].position.x = n;
+                        const e = draft.world.electrodes.find((e) => e.id === electrode.id);
+                        e!.position.y = n;
                       })
                     );
                   }}
@@ -33,11 +34,12 @@ export function ElectrodeInfo({}: ElectrodeProps) {
               <InputGroup startAddon="Y" endAddon="mm">
                 <NumberInput
                   disabled={isLoading}
-                  value={param.world.electrodes[index].position.y}
+                  value={electrode.position.y}
                   onChange={(n) => {
                     setParam(
                       produce(param, (draft: Draft<Param>) => {
-                        draft.world.electrodes[index].position.y = n;
+                        const e = draft.world.electrodes.find((e) => e.id === electrode.id);
+                        e!.position.y = n;
                       })
                     );
                   }}
@@ -47,11 +49,12 @@ export function ElectrodeInfo({}: ElectrodeProps) {
             <InputGroup startAddon="Potential" endAddon="V">
               <NumberInput
                 disabled={isLoading}
-                value={param.world.electrodes[index].potential}
+                value={electrode.potential}
                 onChange={(n) => {
                   setParam(
                     produce(param, (draft: Draft<Param>) => {
-                      draft.world.electrodes[index].potential = n;
+                      const e = draft.world.electrodes.find((e) => e.id === electrode.id);
+                      e!.potential = n;
                     })
                   );
                 }}

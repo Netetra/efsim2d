@@ -1,5 +1,7 @@
+import type { MaterialId } from "@lib/world";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
+import { MATERIAL_ID_LENGTH } from "./config";
 
 export type RGBAColor = [number, number, number];
 
@@ -46,3 +48,14 @@ export function render_html(element: React.ReactElement): string {
   return html;
 }
 
+
+export function createId(): MaterialId {
+  const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+  const array = new Uint32Array(MATERIAL_ID_LENGTH);
+  crypto.getRandomValues(array);
+  let id = '';
+  for (let i = 0; i < length; i++) {
+    id += charset[array[i] % charset.length];
+  }
+  return id;
+};

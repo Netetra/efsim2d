@@ -1,7 +1,7 @@
 import type { PotentialPoint } from "@lib/simulator";
 import { render_html } from "@src/util";
 
-export function potential_tooltip(potential_point: PotentialPoint) {
+export function potential_tooltip(potential_point: PotentialPoint): string {
   const position = potential_point.position;
   const potential = potential_point.potential;
   const element = (

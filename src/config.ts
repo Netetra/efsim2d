@@ -1,6 +1,8 @@
 import type { Param } from "@lib/simulator";
 import type { GridLayerConfig, MaterialContourConfig } from "@src/components/app/layer";
-import type { RGBAColor } from "@src/util";
+import { createId, type RGBAColor } from "@src/util";
+
+export const MATERIAL_ID_LENGTH = 10;
 
 export const POTENTION_COLORS: RGBAColor[] = [
   [0, 0, 127],
@@ -43,7 +45,7 @@ export const TEST_PARAM1: Param = {
     step: 0.5,
     electrodes: [
       {
-        id: "electrode0",
+        id: createId(),
         name: "電極1",
         position: { x: -21.65, y: 12.5 },
         contour: [
@@ -62,7 +64,7 @@ export const TEST_PARAM1: Param = {
         potential: -10,
       },
       {
-        id: "electrode1",
+        id: createId(),
         name: "電極2",
         position: { x: 21.65, y: 12.5 },
         contour: [
@@ -74,7 +76,7 @@ export const TEST_PARAM1: Param = {
         potential: 10,
       },
       {
-        id: "electrode2",
+        id: createId(),
         name: "電極3",
         position: { x: 0, y: -25 },
         contour: [
@@ -108,7 +110,7 @@ export const TEST_PARAM2: Param = {
     step: 2,
     electrodes: [
       {
-        id: "electrode0",
+        id: createId(),
         name: "電極1",
         position: { x: 0, y: -25 },
         contour: [
@@ -121,7 +123,7 @@ export const TEST_PARAM2: Param = {
         potential: 10
       },
       {
-        id: "electrode1",
+        id: createId(),
         name: "電極2",
         position: { x: 0, y: 25 },
         contour: [

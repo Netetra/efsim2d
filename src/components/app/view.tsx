@@ -21,7 +21,9 @@ import { Box, Center, Spinner, Text, VStack } from "@chakra-ui/react";
 import {
   grid_layer,
   material_contour_layer,
-  electric_potential_layer
+  electric_potential_layer,
+  // electric_field_layer,
+  point_layer
 } from "@src/components/app/layer";
 import { potential_tooltip } from "@src/components/app/potential-tooltip";
 import { GRID_LAYER_CONFIG, MATERIAL_CONTOUR_LAYER_CONFIG } from "@src/config";
@@ -63,6 +65,7 @@ function View({}: ViewProps) {
   });
   const layers: Layer[] = [
     electric_potential_layer(param, result),
+    // electric_field_layer(param, result),
     grid_layer(
       gridEnabled,
       param.world,
@@ -70,6 +73,7 @@ function View({}: ViewProps) {
       GRID_LAYER_CONFIG,
     ),
     material_contour_layer(param.world, MATERIAL_CONTOUR_LAYER_CONFIG),
+    point_layer(param, result)
   ];
   // layers.push(electric_field_layer(data));
   const widgets = [
