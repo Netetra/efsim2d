@@ -5,18 +5,21 @@ export type RGBAColor = [number, number, number];
 
 export function get_color(
   colors: RGBAColor[],
-  abs_max: number,
+  min: number,
+  max: number,
   value: number,
 ): RGBAColor {
-  if (abs_max <= 0 || Number.isNaN(value)) {
-    const midIdx = Math.floor(colors.length / 2);
-    return colors[midIdx] ? ([...colors[midIdx]] as RGBAColor) : [0, 0, 0];
-  }
-  const v = 0.5 + Math.min(1, Math.max(-1, value / abs_max)) * 0.5;
   if (colors.length === 0) return [0, 0, 0];
   if (colors.length === 1) return [...colors[0]] as RGBAColor;
 
-  const clamped = Math.min(1, Math.max(0, v));
+  const span = max - min;
+  if (span <= 0 || Number.isNaN(value) || Number.isNaN(min) || Number.isNaN(max)) {
+    const midIdx = Math.floor(colors.length / 2);
+    return [...colors[midIdx]] as RGBAColor;
+  }
+
+  const normalized = (value - min) / span;
+  const clamped = Math.min(1, Math.max(0, normalized));
   const scaled = clamped * (colors.length - 1);
   const lowerIdx = Math.floor(scaled);
   const upperIdx = Math.min(colors.length - 1, lowerIdx + 1);

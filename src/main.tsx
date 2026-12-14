@@ -9,7 +9,7 @@ import { ResultProvider } from "@src/hooks/result.tsx";
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <Provider
-      forcedTheme="light"
+      forcedTheme="ligt"
       enableSystem={false}
     >
       <ParamProvider>
