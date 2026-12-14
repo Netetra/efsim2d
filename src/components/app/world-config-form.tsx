@@ -2,6 +2,8 @@ import { Box, HStack, Input, InputGroup, NativeSelect, VStack } from "@chakra-ui
 import type { BoundaryRule, Param, SolverMethod } from "@lib/simulator";
 import { useParam } from "@src/hooks/param";
 import { produce, type Draft } from "immer";
+import { NumberInput } from "./number-input";
+import { useLoading } from "@src/hooks/loading";
 
 export const SOLVER_METHODS = [
   "FDM",
@@ -23,10 +25,11 @@ export function is_boundary_rule(value: string): value is BoundaryRule {
 
 export function WorldConfigForm() {
   const { param, setParam } = useParam();
+  const { isLoading } = useLoading();
   return (
     <Box>
       <HStack mx="4" my="2">
-        <NativeSelect.Root>
+        <NativeSelect.Root disabled={isLoading}>
           <NativeSelect.Field
             value={param.solver_method}
             onChange={(e) => {
@@ -42,7 +45,7 @@ export function WorldConfigForm() {
           </NativeSelect.Field>
           <NativeSelect.Indicator />
         </NativeSelect.Root>
-        <NativeSelect.Root>
+        <NativeSelect.Root disabled={isLoading}>
           <NativeSelect.Field
             value={param.boundary_rule}
             onChange={(e) => {
@@ -62,46 +65,43 @@ export function WorldConfigForm() {
       <VStack>
         <HStack mx="4" my="1">
           <InputGroup startAddon="高さ" endAddon="mm">
-            <Input
+            <NumberInput
               value={param.world.world_size.height}
-              type="number"
-              onChange={(e) => {
-                const n = e.target.value === "" ? 0 : e.target.valueAsNumber;
-                if (isNaN(n) || n < 0) { return; }
-                setParam(produce(param, (draft: Draft<Param>) => {
-                  draft.world.world_size.height = n;
-                }))
-                e.target.value = String(n);
+              disabled={isLoading}
+              onChange={(n) => {
+                setParam(
+                  produce(param, (draft: Draft<Param>) => {
+                    draft.world.world_size.height = Math.abs(n);
+                  })
+                );
               }}
             />
           </InputGroup>
           <InputGroup startAddon="幅" endAddon="mm">
-            <Input
+            <NumberInput
               value={param.world.world_size.width}
-              type="number"
-              onChange={(e) => {
-                const n = e.target.value === "" ? 0 : e.target.valueAsNumber;
-                if (isNaN(n) || n < 0) { return; }
-                setParam(produce(param, (draft: Draft<Param>) => {
-                  draft.world.world_size.width = n;
-                }))
-                e.target.value = String(n);
+              disabled={isLoading}
+              onChange={(n) => {
+                setParam(
+                  produce(param, (draft: Draft<Param>) => {
+                    draft.world.world_size.width = Math.abs(n);
+                  })
+                );
               }}
             />
           </InputGroup>
         </HStack>
         <HStack mx="4" my="1">
           <InputGroup startAddon="分解能" endAddon="mm">
-            <Input
+            <NumberInput
               value={param.world.step}
-              type="number"
-              onChange={(e) => {
-                const n = e.target.value === "" ? 0 : e.target.valueAsNumber;
-                if (isNaN(n) || n < 0) { return; }
-                setParam(produce(param, (draft: Draft<Param>) => {
-                  draft.world.step = n;
-                }))
-                e.target.value = String(n);
+              disabled={isLoading}
+              onChange={(n) => {
+                setParam(
+                  produce(param, (draft: Draft<Param>) => {
+                    draft.world.step = n;
+                  })
+                );
               }}
             />
           </InputGroup>
@@ -111,6 +111,7 @@ export function WorldConfigForm() {
             <Input
               value={param.max_iterations}
               type="number"
+              disabled={isLoading}
               onChange={(e) => {
                 const n = e.target.value === "" ? 0 : e.target.valueAsNumber;
                 if (isNaN(n) || n < 0) { return; }
@@ -122,16 +123,15 @@ export function WorldConfigForm() {
             />
           </InputGroup>
           <InputGroup startAddon="許容誤差">
-            <Input
+            <NumberInput
               value={param.tolerance}
-              type="number"
-              onChange={(e) => {
-                const n = e.target.value === "" ? 0 : e.target.valueAsNumber;
-                if (isNaN(n) || n < 0) { return; }
-                setParam(produce(param, (draft: Draft<Param>) => {
-                  draft.tolerance = n;
-                }))
-                e.target.value = String(n);
+              disabled={isLoading}
+              onChange={(n) => {
+                setParam(
+                  produce(param, (draft: Draft<Param>) => {
+                    draft.tolerance = n;
+                  })
+                );
               }}
             />
           </InputGroup>
