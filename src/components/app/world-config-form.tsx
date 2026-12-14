@@ -1,8 +1,8 @@
 import { Box, HStack, Input, InputGroup, NativeSelect, VStack } from "@chakra-ui/react";
 import type { BoundaryRule, Param, SolverMethod } from "@lib/simulator";
-import { useParam } from "@src/hooks/param";
 import { produce, type Draft } from "immer";
-import { NumberInput } from "./number-input";
+import { NumberInput } from "@src/components/app";
+import { useParam } from "@src/hooks/param";
 import { useLoading } from "@src/hooks/loading";
 
 export const SOLVER_METHODS = [

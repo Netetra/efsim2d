@@ -1,7 +1,5 @@
 import { Button, HStack, Stack } from "@chakra-ui/react";
-import { RunButton } from "@src/components/app/run-button";
-import { WorldConfigForm } from "@src/components/app/world-config-form";
-import { MaterialTab } from "./material-tab";
+import { WorldConfigForm, MaterialTab, RunButton } from "@src/components/app";
 
 import { useState } from "react";
 import { TEST_PARAM1, TEST_PARAM2 } from "@src/config";

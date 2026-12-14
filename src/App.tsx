@@ -1,11 +1,10 @@
 import { Flex } from "@chakra-ui/react";
 import { useEffect, } from "react";
 import { simulator } from "@lib/simulator";
-import { ViewContainer } from "@src/components/app/view";
-import { SideBar } from "@src/components/app/sidebar";
+import { ViewContainer, SideBar } from "@src/components/app";
 import { useParam } from "@src/hooks/param";
 import { useLoading } from "@src/hooks/loading";
-import { useResult } from "./hooks/result";
+import { useResult } from "@src/hooks/result";
 
 export default function App() {
   const { param } = useParam();

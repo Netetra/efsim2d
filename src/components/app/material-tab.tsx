@@ -1,5 +1,5 @@
 import { ScrollArea, Tabs } from "@chakra-ui/react";
-import { ElectrodeInfo } from "./material-info";
+import { ElectrodeInfo } from "@src/components/app";
 
 export interface Props {}
 

@@ -1,10 +1,10 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
+import App from "@src/App.tsx";
 import { Provider } from "@src/components/ui/provider.tsx";
-import { LoadingProvider } from "./hooks/loading.tsx";
-import { ParamProvider } from "./hooks/param.tsx";
-import { ResultProvider } from "./hooks/result.tsx";
+import { LoadingProvider } from "@src/hooks/loading.tsx";
+import { ParamProvider } from "@src/hooks/param.tsx";
+import { ResultProvider } from "@src/hooks/result.tsx";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

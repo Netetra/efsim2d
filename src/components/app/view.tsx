@@ -26,9 +26,9 @@ import {
 import { potential_tooltip } from "@src/components/app/potential-tooltip";
 import { GRID_LAYER_CONFIG, MATERIAL_CONTOUR_LAYER_CONFIG } from "@src/config";
 import { useLoading } from "@src/hooks/loading";
-import grid_icon from "@src/assets/grid_icon.png"
 import { useParam } from "@src/hooks/param";
 import { useResult } from "@src/hooks/result";
+import grid_icon from "@src/assets/grid_icon.png"
 
 export interface ViewProps {
   padding_ratio: number;

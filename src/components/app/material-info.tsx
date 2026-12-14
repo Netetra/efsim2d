@@ -1,8 +1,8 @@
 import { Card, HStack, InputGroup } from "@chakra-ui/react";
-import type { Param } from "@lib/simulator";
-import { useParam } from "@src/hooks/param";
 import { produce, type Draft } from "immer";
-import { NumberInput } from "./number-input";
+import type { Param } from "@lib/simulator";
+import { NumberInput } from "@src/components/app";
+import { useParam } from "@src/hooks/param";
 import { useLoading } from "@src/hooks/loading";
 
 interface ElectrodeProps {}
