@@ -11,13 +11,16 @@ export interface Props { }
 
 export function SideBar({ }: Props) {
   const [flag, setFlag] = useState(true);
-  const { setParam } = useParam();
+  const { param, setParam } = useParam();
   const { setResult } = useResult();
   const { isLoading } = useLoading();
   return (
-    <Stack w="30vw" h="100dvh" pt="2">
+    <Stack minW="42rem" h="100dvh" pt="2">
       <WorldConfigForm/>
-      <MaterialTab />
+      <MaterialTab
+        electrodes={param.world.electrodes}
+        disabled={isLoading}
+      />
       <HStack m="4">
         <Button
           onClick={() => {

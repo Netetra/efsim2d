@@ -54,7 +54,7 @@ export function createId(): MaterialId {
   const array = new Uint32Array(MATERIAL_ID_LENGTH);
   crypto.getRandomValues(array);
   let id = '';
-  for (let i = 0; i < length; i++) {
+  for (let i = 0; i < array.length; i++) {
     id += charset[array[i] % charset.length];
   }
   return id;

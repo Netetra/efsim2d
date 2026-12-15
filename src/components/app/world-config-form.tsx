@@ -41,7 +41,7 @@ export function WorldConfigForm() {
               }))
             }}
           >
-            {SOLVER_METHODS.map((v) => <option value={v}>{v}</option>)}
+            {SOLVER_METHODS.map((v) => <option key={"solver_methods-" + v} value={v}>{v}</option>)}
           </NativeSelect.Field>
           <NativeSelect.Indicator />
         </NativeSelect.Root>
@@ -57,7 +57,7 @@ export function WorldConfigForm() {
               }))
             }}
           >
-            {BOUNDARY_RULES.map((v) => <option value={v}>{v}</option>)}
+            {BOUNDARY_RULES.map((v) => <option key={"boundary_rules" + v} value={v}>{v}</option>)}
           </NativeSelect.Field>
           <NativeSelect.Indicator />
         </NativeSelect.Root>
