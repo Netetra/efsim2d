@@ -1,13 +1,14 @@
 import { ScrollArea, Tabs } from "@chakra-ui/react";
-import type { Electrode } from "@lib/world";
-import { ElectrodeInfo } from "@src/components/app";
+import type { Electrode, Insulator } from "@lib/world";
+import { ElectrodeInfo, InsulatorInfo } from "@src/components/app";
 
 export interface Props {
   electrodes: Electrode[]
+  insulators: Insulator[];
   disabled: boolean;
 }
 
-export function MaterialTab({ electrodes, disabled }: Props) {
+export function MaterialTab({ electrodes, insulators, disabled }: Props) {
   return (
     <Tabs.Root defaultValue="electrode" flex="1" display="flex" flexDirection="column" minH="0">
       <Tabs.List>
@@ -33,6 +34,9 @@ export function MaterialTab({ electrodes, disabled }: Props) {
         <ScrollArea.Root minH="0">
           <ScrollArea.Viewport>
             <ScrollArea.Content>
+              {insulators.map((insulator) => (
+                <InsulatorInfo key={insulator.id} insulator={insulator} disabled={disabled}/>
+              ))}
             </ScrollArea.Content>
           </ScrollArea.Viewport>
           <ScrollArea.Scrollbar>

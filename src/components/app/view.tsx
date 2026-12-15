@@ -26,7 +26,6 @@ import { GRID_LAYER_CONFIG, MATERIAL_CONTOUR_LAYER_CONFIG } from "@src/config";
 import { useLoading } from "@src/hooks/loading";
 import { useParam } from "@src/hooks/param";
 import { useResult } from "@src/hooks/result";
-import grid_icon from "@src/assets/grid_icon.png"
 import { ColorBar } from "./color-bar";
 
 export interface ViewProps {
@@ -48,6 +47,8 @@ function zoom_to_step(zoom: number): number {
   if (zoom >= -2) return 100;
   return 1000;
 }
+
+const GRID_ICON_DATA_URL = "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNCIgaGVpZ2h0PSIyNCIgdmlld0JveD0iMCAwIDI0IDI0IiBmaWxsPSJub25lIiBzdHJva2U9ImN1cnJlbnRDb2xvciIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiIGNsYXNzPSJsdWNpZGUgbHVjaWRlLWdyaWQtM3gzIHByZXZpZXctaWNvbiI+PHJlY3Qgd2lkdGg9IjE4IiBoZWlnaHQ9IjE4IiB4PSIzIiB5PSIzIiByeD0iMiIvPjxwYXRoIGQ9Ik0zIDloMTgiLz48cGF0aCBkPSJNMyAxNWgxOCIvPjxwYXRoIGQ9Ik05IDN2MTgiLz48cGF0aCBkPSJNMTUgM3YxOCIvPjwvc3ZnPg==";
 
 function View({ potential_min, potential_max }: ViewProps) {
   const { param } = useParam();
@@ -81,7 +82,7 @@ function View({ potential_min, potential_max }: ViewProps) {
     new ZoomWidget({}),
     new LoadingWidget({}),
     new IconWidget({
-      icon: grid_icon,
+      icon: GRID_ICON_DATA_URL,
       label: "Switch grid",
       onClick: () => setGridEnabled((prev) => !prev),
     }),
@@ -124,9 +125,9 @@ function View({ potential_min, potential_max }: ViewProps) {
 
 export type Props = {};
 
-export function ViewContainer({}: Props) {
+export function ViewContainer({ }: Props) {
   const { result } = useResult();
- const { isLoading } = useLoading();
+  const { isLoading } = useLoading();
   let potential_min: number = +Infinity;
   let potential_max: number = -Infinity;
   if (result) {
@@ -148,13 +149,13 @@ export function ViewContainer({}: Props) {
         <Box pos="absolute" inset="0" bg="gray.800/50">
           <Center h="full">
             <VStack>
-            <Spinner color="teal.200" size="xl" />
-            <Text color="teal.200">計算中...</Text>
+              <Spinner color="teal.200" size="xl" />
+              <Text color="teal.200">計算中...</Text>
             </VStack>
           </Center>
         </Box>
       }
-      { (!isLoading && result != null) &&
+      {(!isLoading && result != null) &&
         <ColorBar
           unit="Potential"
           min={potential_min}

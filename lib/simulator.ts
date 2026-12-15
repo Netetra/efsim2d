@@ -1,5 +1,5 @@
 import { wrap } from "comlink";
-import type { Electrode, Point, WorldSize } from "./world";
+import type { Electrode, Environment, Insulator, Point, WorldSize } from "./world";
 import FDMDirichletWorker from "./solver/fdm-dirichlet?worker";
 import type { FDMDirichletApi } from "./solver/fdm-dirichlet";
 
@@ -9,7 +9,9 @@ export type BoundaryRule = "dirichlet" | "neumann";
 export type WorldParam = {
   world_size: WorldSize;
   step: number;
+  environment: Environment;
   electrodes: Electrode[];
+  insulators: Insulator[];
 };
 
 export type BaseParam<T extends SolverMethod> = {

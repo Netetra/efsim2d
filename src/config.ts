@@ -41,8 +41,68 @@ export const TEST_PARAM1: Param = {
   tolerance: 1e-6,
   max_iterations: 10000,
   world: {
+    world_size: { height: 500, width: 500 },
+    step: 2,
+    environment: {
+      relative_permittivity: 1
+    },
+    electrodes: [
+      {
+        id: createId(),
+        name: "並行板1",
+        position: { x: 0, y: -50 },
+        contour: [
+          { x: -100, y: -5 },
+          { x: 100, y: -5 },
+          { x: 100, y: 0 },
+          { x: -100, y: 0 },
+          { x: -100, y: -5 },
+        ],
+        potential: 10
+      },
+      {
+        id: createId(),
+        name: "並行板2",
+        position: { x: 0, y: 50 },
+        contour: [
+          { x: -100, y: 0 },
+          { x: 100, y: 0 },
+          { x: 100, y: 5 },
+          { x: -100, y: 5 },
+          { x: -100, y: 0 },
+        ],
+        potential: -10
+      }
+    ],
+    insulators: [
+      {
+        id: createId(),
+        name: "誘電体1",
+        position: { x: 0, y: 0 },
+        contour: [
+          { x: 50, y: 20 },
+          { x: 50, y: -20 },
+          { x: -50, y: -20 },
+          { x: -50, y: 20 },
+          { x: 50, y: 20 },
+        ],
+        relative_permittivity: 100
+      }
+    ]
+  }
+};
+
+export const TEST_PARAM2: Param = {
+  solver_method: "FDM",
+  boundary_rule: "dirichlet",
+  tolerance: 1e-6,
+  max_iterations: 10000,
+  world: {
     world_size: { height: 100, width: 100 },
     step: 0.5,
+    environment: {
+      relative_permittivity: 1
+    },
     electrodes: [
       {
         id: createId(),
@@ -96,45 +156,7 @@ export const TEST_PARAM1: Param = {
         ],
         potential: -20,
       },
-    ]
-  }
-};
-
-export const TEST_PARAM2: Param = {
-  solver_method: "FDM",
-  boundary_rule: "dirichlet",
-  tolerance: 1e-6,
-  max_iterations: 10000,
-  world: {
-    world_size: { height: 500, width: 500 },
-    step: 2,
-    electrodes: [
-      {
-        id: createId(),
-        name: "電極1",
-        position: { x: 0, y: -25 },
-        contour: [
-          { x: -100, y: -5 },
-          { x: 100, y: -5 },
-          { x: 100, y: 5 },
-          { x: -100, y: 5 },
-          { x: -100, y: -5 },
-        ],
-        potential: 10
-      },
-      {
-        id: createId(),
-        name: "電極2",
-        position: { x: 0, y: 25 },
-        contour: [
-          { x: -100, y: -5 },
-          { x: 100, y: -5 },
-          { x: 100, y: 5 },
-          { x: -100, y: 5 },
-          { x: -100, y: -5 },
-        ],
-        potential: -10
-      }
     ],
+    insulators: []
   }
 };

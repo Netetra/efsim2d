@@ -19,6 +19,7 @@ export function SideBar({ }: Props) {
       <WorldConfigForm/>
       <MaterialTab
         electrodes={param.world.electrodes}
+        insulators={param.world.insulators}
         disabled={isLoading}
       />
       <HStack m="4">

@@ -9,65 +9,80 @@ type Coord = {
 };
 
 const api = {
-  solver(world: WorldParam, tolerance: number, max_iterations: number,): Result {
+  solver(world: WorldParam, tolerance: number, max_iterations: number): Result {
     const step = world.step;
-    const cols = Math.floor(world.world_size.width / step) + 1;
     const rows = Math.floor(world.world_size.height / step) + 1;
-    const points = rows * cols;
-    const potentials = new Float64Array(points).fill(0);
-    const potential_masks: boolean[] = Array.from({ length: points }, () => false);
-    const x_offset = -step * (cols - 1) / 2;
+    const cols = Math.floor(world.world_size.width / step) + 1;
     const y_offset = step * (rows - 1) / 2;
-    const to_coord = (index: number): Coord => ({
-      row: Math.floor(index / cols),
-      col: index % cols,
-    });
-    const to_index = (coord: Coord): number => {
-      if (
-        coord.col < 0 || coord.col > cols || coord.row < 0 || coord.row > rows
-      ) throw "row or col out of range.";
-      return cols * coord.row + coord.col;
-    };
-    const to_point = (coord: Coord): Point => ({
-      x: coord.col * step + x_offset,
-      y: coord.row * -step + y_offset,
-    });
+    const x_offset = -step * (cols - 1) / 2;
+    const points = rows * cols;
+    const to_coord = (index: number): Coord => ({ row: Math.floor(index / cols), col: index % cols });
+    const to_point = (coord: Coord): Point => ({ x: coord.col * step + x_offset, y: coord.row * -step + y_offset });
 
-    for (const electrode of world.electrodes) {
-      for (let i = 0; i < points; i++) {
-        const coord = to_coord(i);
-        const point = to_point(coord);
+    // 各点の定数設定
+    const potentials = new Float64Array(points).fill(0);
+    const rel_perms = new Float64Array(points).fill(1);
+    const mask = new Uint8Array(points).fill(1);
+    for (let i = 0; i < points; i++) {
+      const coord = to_coord(i);
+      const point = to_point(coord);
+      for (const electrode of world.electrodes) {
         const is_inside = is_inside_material(point, electrode);
         if (!is_inside) continue;
-        const index = to_index(coord);
-        potentials[index] = electrode.potential;
-        potential_masks[index] = true;
+        potentials[i] = electrode.potential;
+        mask[i] = 0;
+      }
+      for (const insulator of world.insulators) {
+        const is_inside = is_inside_material(point, insulator);
+        if (!is_inside) continue;
+        rel_perms[i] = insulator.relative_permittivity;
       }
     }
 
+    // 境界上の点を除くindex
+    const inner_points = (cols - 2) * (rows - 2);
+    const inner_indexs = new Uint32Array(inner_points);
+    let k = 0;
+    for (let row = 1; row < rows - 1; row++) {
+      for (let col = 1; col < cols - 1; col++) {
+        inner_indexs[k++] = cols * row + col;
+      }
+    }
+
+    // 実行比誘電率の計算
+    const coeffs_n = new Float64Array(points);
+    const coeffs_s = new Float64Array(points);
+    const coeffs_e = new Float64Array(points);
+    const coeffs_w = new Float64Array(points);
+    for (let i = 0; i < inner_points; i++) {
+      const index = inner_indexs[i]
+      const eff_rel_perm_n = (rel_perms[index] + rel_perms[index - cols]) / 2;
+      const eff_rel_perm_s = ((rel_perms[index] + rel_perms[index + cols]) / 2);
+      const eff_rel_perm_e = (rel_perms[index] + rel_perms[index + 1]) / 2;
+      const eff_rel_perm_w = (rel_perms[index] + rel_perms[index - 1]) / 2;
+      const omega = eff_rel_perm_n + eff_rel_perm_s + eff_rel_perm_e + eff_rel_perm_w;
+      coeffs_n[index] = eff_rel_perm_n / omega;
+      coeffs_s[index] = eff_rel_perm_s / omega;
+      coeffs_e[index] = eff_rel_perm_e / omega;
+      coeffs_w[index] = eff_rel_perm_w / omega;
+    }
+
+    // 計算部
     let iterations = 0;
-    for (let i = 0; i <= max_iterations; i++) {
+    const omega_sor = 1.85;
+    for (let i = 0; i < max_iterations; i++) {
       let max_error = 0;
-      for (let index = 0; index < points; index++) {
-        if (potential_masks[index]) continue;
-        const coord = to_coord(index);
-        const pn = coord.row != 0
-          ? potentials[to_index({ col: coord.col, row: coord.row - 1 })]
-          : 0;
-        const ps = coord.row != rows - 1
-          ? potentials[to_index({ col: coord.col, row: coord.row + 1 })]
-          : 0;
-        const pe = coord.col != cols - 1
-          ? potentials[to_index({ col: coord.col + 1, row: coord.row })]
-          : 0;
-        const pw = coord.col != 0
-          ? potentials[to_index({ col: coord.col - 1, row: coord.row })]
-          : 0;
-        const potential = 0.25 * (pn + ps + pe + pw);
-        const error = potential - potentials[index];
-        potentials[index] = potentials[index] + (1.8 * error);
-        const abs_error = Math.abs(error);
-        if (max_error < abs_error) max_error = abs_error;
+      for (let j = 0; j < inner_points; j++) {
+        const index = inner_indexs[j];
+        const potential =
+          coeffs_n[index] * potentials[index - cols] +
+          coeffs_s[index] * potentials[index + cols] +
+          coeffs_e[index] * potentials[index + 1] +
+          coeffs_w[index] * potentials[index - 1];
+        const delta = omega_sor * mask[index] * (potential - potentials[index]);
+        potentials[index] += delta;
+        const abs_delta = Math.abs(delta);
+        if (abs_delta > max_error) max_error = abs_delta;
       }
       iterations = i;
       if (max_error <= tolerance) break;

@@ -12,7 +12,7 @@ export type MaterialContourConfig = {
 export function material_contour_layer(world: WorldParam, config: MaterialContourConfig): PolygonLayer {
   return new PolygonLayer({
     id: 'material-contour-layer',
-    data: world.electrodes,
+    data: [...world.electrodes, ...world.insulators],
     getPolygon: (d: Material) => d.contour.map(
       (p: Point) => [d.position.x + p.x, d.position.y + p.y]
     ),

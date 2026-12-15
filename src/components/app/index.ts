@@ -1,4 +1,4 @@
-export { ElectrodeInfo } from "@src/components/app/material-info";
+export { ElectrodeInfo, InsulatorInfo } from "@src/components/app/material-info";
 export { MaterialTab } from "@src/components/app/material-tab";
 export { NumberInput } from "@src/components/app/number-input";
 export { RunButton } from "@src/components/app/run-button";

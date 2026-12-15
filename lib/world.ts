@@ -1,5 +1,6 @@
-export type Eps0 = number;
-export type Epsr = number;
+export const PERMITTIVITY: number = 8.8541878188e-12; // 真空の誘電率
+
+export type RelativePermittivity = number;
 
 export type WorldSize = {
   height: number;
@@ -22,12 +23,16 @@ export type BaseMaterial = {
   contour: Contour;
 };
 
-export type Ambient = BaseMaterial & {
-  epsr: Epsr;
+export type Environment = {
+  relative_permittivity: RelativePermittivity;
 };
 
 export type Electrode = BaseMaterial & {
   potential: number;
 };
 
-export type Material = Ambient | Electrode;
+export type Insulator = BaseMaterial & {
+  relative_permittivity: RelativePermittivity;
+};
+
+export type Material = Electrode | Insulator;

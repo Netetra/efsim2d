@@ -26,7 +26,9 @@ export function DeleteMaterialButton({ material_id, disabled }: Props) {
               onClick={() => {
                 setParam(produce(param, (draft: Draft<Param>) => {
                   const electrodes = draft.world.electrodes.filter(n => n.id !== material_id);
+                  const insulators = draft.world.insulators.filter(n => n.id !== material_id);
                   draft.world.electrodes = electrodes;
+                  draft.world.insulators = insulators;
                 }))
               }}
             >削除</Menu.Item>
