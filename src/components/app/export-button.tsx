@@ -23,14 +23,14 @@ export function ExportButton() {
               <DownloadTrigger
                 fileName="parameter.json"
                 mimeType="application/json"
-                data={JSON.stringify(param, null, 2)}
+                data={JSON.stringify(param)}
               >パラメータ</DownloadTrigger>
             </Menu.Item>
             <Menu.Item asChild key="result" value="result" disabled={result === null || isLoading}>
               <DownloadTrigger
                 fileName="result.json"
                 mimeType="application/json"
-                data={JSON.stringify(result, null, 2)}
+                data={JSON.stringify(result)}
               >計算結果</DownloadTrigger>
             </Menu.Item>
           </Menu.Content>
