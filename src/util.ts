@@ -48,7 +48,6 @@ export function render_html(element: React.ReactElement): string {
   return html;
 }
 
-
 export function createId(): MaterialId {
   const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
   const array = new Uint32Array(MATERIAL_ID_LENGTH);
@@ -59,3 +58,15 @@ export function createId(): MaterialId {
   }
   return id;
 };
+
+export function rem_to_px(rem: number | string): number {
+  const numeric_rem = typeof rem === "string" ? parseFloat(rem) : rem;
+  if (Number.isNaN(numeric_rem)) return 0;
+  if (typeof window === "undefined") {
+    return numeric_rem * 16;
+  }
+  const root_font_size = parseFloat(
+    getComputedStyle(document.documentElement).fontSize
+  );
+  return numeric_rem * (root_font_size || 16);
+}

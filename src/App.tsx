@@ -26,7 +26,7 @@ export default function App() {
   return (
     <Flex direction="row" height="100dvh" width="100vw">
       <SideBar/>
-      <ViewContainer padding_ratio={0.8} />
+      <ViewContainer/>
     </Flex>
   );
 }

@@ -4,7 +4,7 @@ import { createId, type RGBAColor } from "@src/util";
 
 export const MATERIAL_ID_LENGTH = 10;
 
-export const POTENTION_COLORS: RGBAColor[] = [
+export const POTENTIAL_COLORS: RGBAColor[] = [
   [0, 0, 127],
   [0, 0, 240],
   [0, 99, 255],
