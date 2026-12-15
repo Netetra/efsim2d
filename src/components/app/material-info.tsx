@@ -52,7 +52,7 @@ export function ElectrodeInfo({ electrode, disabled }: ElectrodeProps) {
                 setParam(
                   produce(param, (draft: Draft<Param>) => {
                     const e = draft.world.electrodes.find((e) => e.id === electrode.id);
-                    e!.position.y = n;
+                    e!.position.x = n;
                   })
                 );
               }}

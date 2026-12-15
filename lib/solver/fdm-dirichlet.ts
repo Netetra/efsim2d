@@ -56,10 +56,14 @@ const api = {
     const coeffs_w = new Float64Array(points);
     for (let i = 0; i < inner_points; i++) {
       const index = inner_indexs[i]
-      const eff_rel_perm_n = (rel_perms[index] + rel_perms[index - cols]) / 2;
-      const eff_rel_perm_s = ((rel_perms[index] + rel_perms[index + cols]) / 2);
-      const eff_rel_perm_e = (rel_perms[index] + rel_perms[index + 1]) / 2;
-      const eff_rel_perm_w = (rel_perms[index] + rel_perms[index - 1]) / 2;
+      const index_n = index - cols;
+      const index_s = index + cols;
+      const index_e = index + 1;
+      const index_w = index - 1;
+      const eff_rel_perm_n = mask[index_n] === 0 ? rel_perms[index] : (rel_perms[index] + rel_perms[index_n]) / 2;
+      const eff_rel_perm_s = mask[index_s] === 0 ? rel_perms[index] : ((rel_perms[index] + rel_perms[index_s]) / 2);
+      const eff_rel_perm_e = mask[index_e] === 0 ? rel_perms[index] : (rel_perms[index] + rel_perms[index_e]) / 2;
+      const eff_rel_perm_w = mask[index_w] === 0 ? rel_perms[index]: (rel_perms[index] + rel_perms[index_w]) / 2;
       const omega = eff_rel_perm_n + eff_rel_perm_s + eff_rel_perm_e + eff_rel_perm_w;
       coeffs_n[index] = eff_rel_perm_n / omega;
       coeffs_s[index] = eff_rel_perm_s / omega;
