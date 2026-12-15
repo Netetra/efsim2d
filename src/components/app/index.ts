@@ -6,3 +6,4 @@ export { SideBar } from "@src/components/app/sidebar";
 export { ViewContainer } from "@src/components/app/view";
 export { WorldConfigForm } from "@src/components/app/world-config-form";
 export { DeleteMaterialButton } from "@src/components/app/delete-material-button";
+export { ExportButton } from "@src/components/app/export-button";

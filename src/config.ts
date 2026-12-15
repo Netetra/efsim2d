@@ -39,7 +39,7 @@ export const TEST_PARAM1: Param = {
   solver_method: "FDM",
   boundary_rule: "dirichlet",
   tolerance: 1e-6,
-  max_iterations: 100,
+  max_iterations: 10000,
   world: {
     world_size: { height: 100, width: 100 },
     step: 0.5,

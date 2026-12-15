@@ -13,7 +13,7 @@ interface ElectrodeProps {
 export function ElectrodeInfo({ electrode, disabled }: ElectrodeProps) {
   const { param, setParam } = useParam();
   return (
-    <Card.Root key={electrode.id} m="4">
+    <Card.Root m="4">
       <Card.Body gap="2" padding="4">
         <Card.Title mt="1">
           <HStack>

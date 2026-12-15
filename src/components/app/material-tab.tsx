@@ -19,7 +19,7 @@ export function MaterialTab({ electrodes, disabled }: Props) {
           <ScrollArea.Viewport>
             <ScrollArea.Content>
               {electrodes.map((electrode) => (
-                <ElectrodeInfo electrode={electrode} disabled={disabled}/>
+                <ElectrodeInfo key={electrode.id} electrode={electrode} disabled={disabled}/>
               ))}
             </ScrollArea.Content>
           </ScrollArea.Viewport>

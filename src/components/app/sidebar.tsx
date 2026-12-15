@@ -1,5 +1,5 @@
 import { Button, HStack, Stack } from "@chakra-ui/react";
-import { WorldConfigForm, MaterialTab, RunButton } from "@src/components/app";
+import { WorldConfigForm, MaterialTab, RunButton, ExportButton } from "@src/components/app";
 
 import { useState } from "react";
 import { TEST_PARAM1, TEST_PARAM2 } from "@src/config";
@@ -22,6 +22,7 @@ export function SideBar({ }: Props) {
         disabled={isLoading}
       />
       <HStack m="4">
+        <ExportButton/>
         <Button
           onClick={() => {
             setFlag(prev => !prev);

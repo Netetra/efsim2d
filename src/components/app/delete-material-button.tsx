@@ -1,4 +1,4 @@
-import { Button, CloseButton, HStack, Popover, Portal, Text } from "@chakra-ui/react";
+import { CloseButton, Menu, Portal } from "@chakra-ui/react";
 import type { Param } from "@lib/simulator";
 import type { MaterialId } from "@lib/world";
 import { useParam } from "@src/hooks/param";
@@ -12,30 +12,27 @@ export interface Props {
 export function DeleteMaterialButton({ material_id, disabled }: Props) {
   const { param, setParam } = useParam();
   return (
-    <Popover.Root>
-      <Popover.Trigger asChild>
+    <Menu.Root>
+      <Menu.Trigger asChild>
         <CloseButton disabled={disabled}/>
-      </Popover.Trigger>
+      </Menu.Trigger>
       <Portal>
-        <Popover.Positioner>
-          <Popover.Content w="fit-content">
-            <Popover.Body>
-              <HStack>
-                <Text>削除しますか？</Text>
-                <Button
-                  disabled={disabled}
-                  onClick={() => {
-                    setParam(produce(param, (draft: Draft<Param>) => {
-                      const electrodes = draft.world.electrodes.filter(n => n.id !== material_id);
-                      draft.world.electrodes = electrodes;
-                    }))
-                  }}
-                >OK</Button>
-              </HStack>
-            </Popover.Body>
-          </Popover.Content>
-        </Popover.Positioner>
+        <Menu.Positioner>
+          <Menu.Content>
+            <Menu.Item
+              value="delete"
+              color="fg.error"
+              _hover={{ bg: "bg.error", color: "fg.error" }}
+              onClick={() => {
+                setParam(produce(param, (draft: Draft<Param>) => {
+                  const electrodes = draft.world.electrodes.filter(n => n.id !== material_id);
+                  draft.world.electrodes = electrodes;
+                }))
+              }}
+            >削除</Menu.Item>
+          </Menu.Content>
+        </Menu.Positioner>
       </Portal>
-    </Popover.Root>
+    </Menu.Root>
   );
 }
