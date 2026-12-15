@@ -49,7 +49,7 @@ export const TEST_PARAM1: Param = {
     electrodes: [
       {
         id: createId(),
-        name: "並行板1",
+        name: "平行平板1",
         position: { x: 0, y: -50 },
         contour: [
           { x: -100, y: -5 },
@@ -62,7 +62,7 @@ export const TEST_PARAM1: Param = {
       },
       {
         id: createId(),
-        name: "並行板2",
+        name: "平行平板2",
         position: { x: 0, y: 50 },
         contour: [
           { x: -100, y: 0 },

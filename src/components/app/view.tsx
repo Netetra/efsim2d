@@ -157,7 +157,7 @@ export function ViewContainer({ }: Props) {
       }
       {(!isLoading && result != null) &&
         <ColorBar
-          unit="Potential"
+          unit="Potential (V)"
           min={potential_min}
           max={potential_max}
         />
