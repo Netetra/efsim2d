@@ -1,9 +1,9 @@
 import { expose, wrap } from "comlink";
 import type { Point } from "../world";
 import type { Result, WorldParam } from "../simulator";
-import { is_inside_material } from "../util";
+import { is_inside_material, minmax, split_chunk } from "../util";
 import FDMDirichletWorker from "./fdm-dirichlet.worker?worker";
-import type { FDMDirichletWorkerApi, Parameter } from "./fdm-dirichlet.worker";
+import type { FDMDirichletWorkerApi, Parameter as WorkerParameter } from "./fdm-dirichlet.worker";
 
 type Coord = {
   row: number;
@@ -11,6 +11,7 @@ type Coord = {
 };
 
 const api = {
+  // FDM ディリクレ境界条件 Red-Black法
   async solver(world: WorldParam, tolerance: number, max_iterations: number): Promise<Result> {
     const step = world.step;
     const rows = Math.floor(world.world_size.height / step) + 1;
@@ -48,10 +49,16 @@ const api = {
     const inner_points = (cols - 2) * (rows - 2);
     const inner_indexs_buffer = new SharedArrayBuffer(inner_points * Uint32Array.BYTES_PER_ELEMENT)
     const inner_indexs = new Uint32Array(inner_indexs_buffer);
+    const red_indexs: number[] = []
+    const black_indexs: number[] = []
     let k = 0;
     for (let row = 1; row < rows - 1; row++) {
+      let is_red = row % 2 === 0;
       for (let col = 1; col < cols - 1; col++) {
-        inner_indexs[k++] = cols * row + col;
+        const index = cols * row + col;
+        is_red ? red_indexs.push(index) : black_indexs.push(index);
+        inner_indexs[k++] = index;
+        is_red = !is_red;
       }
     }
 
@@ -81,14 +88,13 @@ const api = {
       coeffs_w[index] = eff_rel_perm_w / omega;
     }
 
-    // 計算部
+    // Worker初期化
     const omega_sor = 1.85;
-    const worker = new FDMDirichletWorker();
-    const api = wrap<FDMDirichletWorkerApi>(worker);
-    const param: Parameter = {
+    const worker_param: WorkerParameter = {
       cols,
       inner_points,
-      inner_indexs,
+      red_indexs: new Uint32Array(new SharedArrayBuffer(0)),
+      black_indexs: new Uint32Array(new SharedArrayBuffer(0)),
       potentials,
       mask,
       coeffs_n,
@@ -97,12 +103,41 @@ const api = {
       coeffs_w,
       omega_sor,
     }
-    await api.init(param);
+    const threads = 10;
+    const red_indexs_chunks = split_chunk(red_indexs, threads).map((v) => {
+        const buffer = new SharedArrayBuffer(v.length * Uint32Array.BYTES_PER_ELEMENT);
+        const chunk = new Uint32Array(buffer);
+        chunk.set(v);
+        return chunk;
+    });
+    const black_indexs_chunks = split_chunk(black_indexs, threads).map((v) => {
+        const buffer = new SharedArrayBuffer(v.length * Uint32Array.BYTES_PER_ELEMENT);
+        const chunk = new Uint32Array(buffer);
+        chunk.set(v);
+        return chunk;
+    });
+    const workers = Array.from({ length: threads }, () => {
+      const worker = new FDMDirichletWorker();
+      const api = wrap<FDMDirichletWorkerApi>(worker);
+      return api;
+    });
+    await Promise.all(workers.map(
+      (w, k) => w.init({
+        ...worker_param,
+        red_indexs: red_indexs_chunks[k],
+        black_indexs: black_indexs_chunks[k],
+      })
+    ));
 
+    // 計算
     let iterations = 0;
     for (let i = 0; i < max_iterations; i++) {
-      const max_error = await api.update();
+      const red_errors = await Promise.all(workers.map((w) => w.update(true)));
+      const black_errors = await Promise.all(workers.map((w) => w.update(false)));
+      const errors = [...red_errors, ...black_errors];
+      const { max: max_error } = minmax(errors, (v) => v);
       iterations = i;
+      console.log(max_error);
       if (max_error <= tolerance) break;
     }
 

@@ -6,7 +6,7 @@ import { defineConfig } from "vite";
 import fs from 'node:fs';
 import path from 'node:path';
 
-const coi_src = path.resolve(__dirname, 'node_modules/coi-serviceworker/coi-serviceworker.js');
+const coi_src = path.resolve(import.meta.dirname, 'node_modules/coi-serviceworker/coi-serviceworker.js');
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -36,7 +36,7 @@ export default defineConfig({
       },
       // 2. npm run build 時：dist/ へコピーする
       closeBundle() {
-        const destDir = path.resolve(__dirname, 'dist');
+        const destDir = path.resolve(import.meta.dirname, 'dist');
         if (fs.existsSync(destDir)) {
           fs.copyFileSync(coi_src, path.join(destDir, 'coi-serviceworker.js'));
         }

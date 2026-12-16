@@ -29,3 +29,29 @@ export function is_inside_material(point: Point, material: Material): boolean {
   }
   return inside;
 }
+
+export function minmax<T>(objects: T[], cb: (v: T) => number): { min: number, max: number } {
+  let min: number = +Infinity;
+  let max: number = -Infinity;
+  const array = objects.map((p) => cb(p));
+  for (let i = 0; i < array.length; i++) {
+    const v = array[i];
+    if (v > max) max = v;
+    if (v < min) min = v;
+  }
+  return { min, max };
+}
+
+export function split_chunk<T>(arr: T[], n: number) {
+  if (n <= 0) throw new RangeError("n must be > 0");
+  const base = Math.floor(arr.length / n);
+  const remainder = arr.length % n;
+  const result = [];
+  let offset = 0;
+  for (let i = 0; i < n; i++) {
+    const len = base + (i < remainder ? 1 : 0);
+    result.push(arr.slice(offset, offset + len));
+    offset += len;
+  }
+  return result;
+}

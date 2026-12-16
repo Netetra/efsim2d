@@ -27,6 +27,7 @@ import { useLoading } from "@src/hooks/loading";
 import { useParam } from "@src/hooks/param";
 import { useResult } from "@src/hooks/result";
 import { ColorBar } from "./color-bar";
+import { minmax } from "@lib/util";
 
 export interface ViewProps {
   potential_min: number;
@@ -131,12 +132,9 @@ export function ViewContainer({ }: Props) {
   let potential_min: number = +Infinity;
   let potential_max: number = -Infinity;
   if (result) {
-    const potentials = result.potentials.map((p) => p.potential);
-    for (let i = 0; i < potentials.length; i++) {
-      const v = potentials[i];
-      if (v > potential_max) potential_max = v;
-      if (v < potential_min) potential_min = v;
-    }
+    const { min, max } = minmax(result.potentials, (p) => p.potential);
+    potential_min = min;
+    potential_max = max;
   }
   return (
     <Box flex="1" position="relative" color="">

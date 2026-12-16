@@ -1,22 +1,24 @@
 import { expose } from "comlink";
 
 export interface Parameter {
-  cols: number;
-  inner_points: number;
-  inner_indexs: Uint32Array<SharedArrayBuffer>,
+  cols: Readonly<number>;
+  inner_points: Readonly<number>;
+  red_indexs: Readonly<Uint32Array<SharedArrayBuffer>>,
+  black_indexs: Readonly<Uint32Array<SharedArrayBuffer>>,
   potentials: Float64Array<SharedArrayBuffer>,
-  mask: Uint8Array<SharedArrayBuffer>,
-  coeffs_n: Float64Array<SharedArrayBuffer>,
-  coeffs_s: Float64Array<SharedArrayBuffer>,
-  coeffs_e: Float64Array<SharedArrayBuffer>,
-  coeffs_w: Float64Array<SharedArrayBuffer>,
-  omega_sor: number;
+  mask: Readonly<Uint8Array<SharedArrayBuffer>>,
+  coeffs_n: Readonly<Float64Array<SharedArrayBuffer>>,
+  coeffs_s: Readonly<Float64Array<SharedArrayBuffer>>,
+  coeffs_e: Readonly<Float64Array<SharedArrayBuffer>>,
+  coeffs_w: Readonly<Float64Array<SharedArrayBuffer>>,
+  omega_sor: Readonly<number>;
 }
 
 const api = {
   cols: 0,
   inner_points: 0,
-  inner_indexs: new Uint32Array(new SharedArrayBuffer(0)),
+  red_indexs: new Uint32Array(new SharedArrayBuffer(0)),
+  black_indexs: new Uint32Array(new SharedArrayBuffer(0)),
   potentials: new Float64Array(new SharedArrayBuffer(0)),
   mask: new Uint8Array(new SharedArrayBuffer(0)),
   coeffs_n: new Float64Array(new SharedArrayBuffer(0)),
@@ -27,7 +29,8 @@ const api = {
   init(param: Parameter) {
     this.cols = param.cols;
     this.inner_points = param.inner_points;
-    this.inner_indexs = param.inner_indexs;
+    this.red_indexs = param.red_indexs;
+    this.black_indexs = param.black_indexs;
     this.potentials = param.potentials;
     this.mask = param.mask;
     this.coeffs_n = param.coeffs_n;
@@ -36,10 +39,11 @@ const api = {
     this.coeffs_w = param.coeffs_w;
     this.omega_sor = param.omega_sor;
   },
-  update() {
+  update(is_red: boolean) {
     let max_error = 0;
+    const inner_indexs = is_red ? this.red_indexs : this.black_indexs;
     for (let j = 0; j < this.inner_points; j++) {
-      const index = this.inner_indexs[j];
+      const index = inner_indexs[j];
       const potential =
         this.coeffs_n[index] * this.potentials[index - this.cols] +
         this.coeffs_s[index] * this.potentials[index + this.cols] +
