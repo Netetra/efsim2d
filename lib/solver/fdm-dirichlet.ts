@@ -90,20 +90,7 @@ const api = {
 
     // Worker初期化
     const omega_sor = 1.85;
-    const worker_param: WorkerParameter = {
-      cols,
-      inner_points,
-      red_indexs: new Uint32Array(new SharedArrayBuffer(0)),
-      black_indexs: new Uint32Array(new SharedArrayBuffer(0)),
-      potentials,
-      mask,
-      coeffs_n,
-      coeffs_s,
-      coeffs_e,
-      coeffs_w,
-      omega_sor,
-    }
-    const threads = 10;
+    const threads = Math.max(1, Math.min(navigator.hardwareConcurrency ?? 4));
     const red_indexs_chunks = split_chunk(red_indexs, threads).map((v) => {
         const buffer = new SharedArrayBuffer(v.length * Uint32Array.BYTES_PER_ELEMENT);
         const chunk = new Uint32Array(buffer);
@@ -116,14 +103,29 @@ const api = {
         chunk.set(v);
         return chunk;
     });
-    const workers = Array.from({ length: threads }, () => {
-      const worker = new FDMDirichletWorker();
-      const api = wrap<FDMDirichletWorkerApi>(worker);
-      return api;
-    });
-    await Promise.all(workers.map(
-      (w, k) => w.init({
+    const errors_buffer = new SharedArrayBuffer(threads * Float64Array.BYTES_PER_ELEMENT)
+    const errors = new Float64Array(errors_buffer);
+    const worker_param: WorkerParameter = {
+      worker_index: 0,
+      errors,
+      cols,
+      inner_points,
+      red_indexs: new Uint32Array(new SharedArrayBuffer(0)),
+      black_indexs: new Uint32Array(new SharedArrayBuffer(0)),
+      potentials,
+      mask,
+      coeffs_n,
+      coeffs_s,
+      coeffs_e,
+      coeffs_w,
+      omega_sor,
+    }
+    const workers = Array.from({ length: threads }, () => new FDMDirichletWorker());
+    const proxies = workers.map((w) => wrap<FDMDirichletWorkerApi>(w));
+    await Promise.all(proxies.map(
+      (p, k) => p.init({
         ...worker_param,
+        worker_index: k,
         red_indexs: red_indexs_chunks[k],
         black_indexs: black_indexs_chunks[k],
       })
@@ -132,14 +134,16 @@ const api = {
     // 計算
     let iterations = 0;
     for (let i = 0; i < max_iterations; i++) {
-      const red_errors = await Promise.all(workers.map((w) => w.update(true)));
-      const black_errors = await Promise.all(workers.map((w) => w.update(false)));
-      const errors = [...red_errors, ...black_errors];
-      const { max: max_error } = minmax(errors, (v) => v);
-      iterations = i;
+      await Promise.all(proxies.map((w) => w.update(true)));
+      await Promise.all(proxies.map((w) => w.update(false)));
+      const { max: max_error } = minmax(Array.from(errors), (v) => v);
+      iterations = i + 1;
       console.log(max_error);
       if (max_error <= tolerance) break;
     }
+
+    // Worker終了
+    await Promise.all(workers.map((w) => w.terminate()));
 
     return {
       iterations: iterations,

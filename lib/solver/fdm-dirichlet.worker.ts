@@ -1,6 +1,8 @@
 import { expose } from "comlink";
 
 export interface Parameter {
+  worker_index: Readonly<number>;
+  errors: Float64Array<SharedArrayBuffer>,
   cols: Readonly<number>;
   inner_points: Readonly<number>;
   red_indexs: Readonly<Uint32Array<SharedArrayBuffer>>,
@@ -16,6 +18,8 @@ export interface Parameter {
 
 const api = {
   cols: 0,
+  worker_index: 0,
+  errors: new Float64Array(new SharedArrayBuffer(0)),
   inner_points: 0,
   red_indexs: new Uint32Array(new SharedArrayBuffer(0)),
   black_indexs: new Uint32Array(new SharedArrayBuffer(0)),
@@ -28,6 +32,8 @@ const api = {
   omega_sor: 0,
   init(param: Parameter) {
     this.cols = param.cols;
+    this.worker_index = param.worker_index;
+    this.errors = param.errors;
     this.inner_points = param.inner_points;
     this.red_indexs = param.red_indexs;
     this.black_indexs = param.black_indexs;
@@ -42,7 +48,7 @@ const api = {
   update(is_red: boolean) {
     let max_error = 0;
     const inner_indexs = is_red ? this.red_indexs : this.black_indexs;
-    for (let j = 0; j < this.inner_points; j++) {
+    for (let j = 0; j < inner_indexs.length; j++) {
       const index = inner_indexs[j];
       const potential =
         this.coeffs_n[index] * this.potentials[index - this.cols] +
@@ -54,7 +60,7 @@ const api = {
       const abs_delta = Math.abs(delta);
       if (abs_delta > max_error) max_error = abs_delta;
     }
-    return max_error;
+    this.errors[this.worker_index] = max_error;
   }
 }
 
