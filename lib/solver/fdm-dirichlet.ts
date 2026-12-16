@@ -1,7 +1,9 @@
-import { expose } from "comlink";
+import { expose, wrap } from "comlink";
 import type { Point } from "../world";
 import type { Result, WorldParam } from "../simulator";
 import { is_inside_material } from "../util";
+import FDMDirichletWorker from "./fdm-dirichlet.worker?worker";
+import type { FDMDirichletWorkerApi, Parameter } from "./fdm-dirichlet.worker";
 
 type Coord = {
   row: number;
@@ -9,7 +11,7 @@ type Coord = {
 };
 
 const api = {
-  solver(world: WorldParam, tolerance: number, max_iterations: number): Result {
+  async solver(world: WorldParam, tolerance: number, max_iterations: number): Promise<Result> {
     const step = world.step;
     const rows = Math.floor(world.world_size.height / step) + 1;
     const cols = Math.floor(world.world_size.width / step) + 1;
@@ -20,9 +22,12 @@ const api = {
     const to_point = (coord: Coord): Point => ({ x: coord.col * step + x_offset, y: coord.row * -step + y_offset });
 
     // 各点の定数設定
-    const potentials = new Float64Array(points).fill(0);
-    const rel_perms = new Float64Array(points).fill(1);
-    const mask = new Uint8Array(points).fill(1);
+    const potentials_buffer = new SharedArrayBuffer(points * Float64Array.BYTES_PER_ELEMENT)
+    const rel_perms_buffer = new SharedArrayBuffer(points * Float64Array.BYTES_PER_ELEMENT)
+    const mask_buffer = new SharedArrayBuffer(points * Uint8Array.BYTES_PER_ELEMENT)
+    const potentials = new Float64Array(potentials_buffer).fill(0);
+    const rel_perms = new Float64Array(rel_perms_buffer).fill(1);
+    const mask = new Uint8Array(mask_buffer).fill(1);
     for (let i = 0; i < points; i++) {
       const coord = to_coord(i);
       const point = to_point(coord);
@@ -41,7 +46,8 @@ const api = {
 
     // 境界上の点を除くindex
     const inner_points = (cols - 2) * (rows - 2);
-    const inner_indexs = new Uint32Array(inner_points);
+    const inner_indexs_buffer = new SharedArrayBuffer(inner_points * Uint32Array.BYTES_PER_ELEMENT)
+    const inner_indexs = new Uint32Array(inner_indexs_buffer);
     let k = 0;
     for (let row = 1; row < rows - 1; row++) {
       for (let col = 1; col < cols - 1; col++) {
@@ -50,10 +56,14 @@ const api = {
     }
 
     // 実行比誘電率の計算
-    const coeffs_n = new Float64Array(points);
-    const coeffs_s = new Float64Array(points);
-    const coeffs_e = new Float64Array(points);
-    const coeffs_w = new Float64Array(points);
+    const coeffs_n_buffer = new SharedArrayBuffer(points * Float64Array.BYTES_PER_ELEMENT)
+    const coeffs_s_buffer = new SharedArrayBuffer(points * Float64Array.BYTES_PER_ELEMENT)
+    const coeffs_e_buffer = new SharedArrayBuffer(points * Float64Array.BYTES_PER_ELEMENT)
+    const coeffs_w_buffer = new SharedArrayBuffer(points * Float64Array.BYTES_PER_ELEMENT)
+    const coeffs_n = new Float64Array(coeffs_n_buffer);
+    const coeffs_s = new Float64Array(coeffs_s_buffer);
+    const coeffs_e = new Float64Array(coeffs_e_buffer);
+    const coeffs_w = new Float64Array(coeffs_w_buffer);
     for (let i = 0; i < inner_points; i++) {
       const index = inner_indexs[i]
       const index_n = index - cols;
@@ -72,22 +82,26 @@ const api = {
     }
 
     // 計算部
-    let iterations = 0;
     const omega_sor = 1.85;
+    const worker = new FDMDirichletWorker();
+    const api = wrap<FDMDirichletWorkerApi>(worker);
+    const param: Parameter = {
+      cols,
+      inner_points,
+      inner_indexs,
+      potentials,
+      mask,
+      coeffs_n,
+      coeffs_s,
+      coeffs_e,
+      coeffs_w,
+      omega_sor,
+    }
+    await api.init(param);
+
+    let iterations = 0;
     for (let i = 0; i < max_iterations; i++) {
-      let max_error = 0;
-      for (let j = 0; j < inner_points; j++) {
-        const index = inner_indexs[j];
-        const potential =
-          coeffs_n[index] * potentials[index - cols] +
-          coeffs_s[index] * potentials[index + cols] +
-          coeffs_e[index] * potentials[index + 1] +
-          coeffs_w[index] * potentials[index - 1];
-        const delta = omega_sor * mask[index] * (potential - potentials[index]);
-        potentials[index] += delta;
-        const abs_delta = Math.abs(delta);
-        if (abs_delta > max_error) max_error = abs_delta;
-      }
+      const max_error = await api.update();
       iterations = i;
       if (max_error <= tolerance) break;
     }
