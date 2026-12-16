@@ -1,7 +1,10 @@
 import { expose } from "comlink";
+import { DONE_IDX, Phase, PHASE_IDX, SEQ_IDX } from "./fdm-dirichlet.const";
 
 export interface Parameter {
+  workers: Readonly<number>;
   worker_index: Readonly<number>;
+  control: Int32Array<SharedArrayBuffer>,
   errors: Float64Array<SharedArrayBuffer>,
   cols: Readonly<number>;
   inner_points: Readonly<number>;
@@ -17,6 +20,8 @@ export interface Parameter {
 }
 
 const api = {
+  workers: 0,
+  control: new Int32Array(new SharedArrayBuffer(0)),
   cols: 0,
   worker_index: 0,
   errors: new Float64Array(new SharedArrayBuffer(0)),
@@ -31,6 +36,8 @@ const api = {
   coeffs_w: new Float64Array(new SharedArrayBuffer(0)),
   omega_sor: 0,
   init(param: Parameter) {
+    this.workers = param.workers;
+    this.control = param.control;
     this.cols = param.cols;
     this.worker_index = param.worker_index;
     this.errors = param.errors;
@@ -45,22 +52,43 @@ const api = {
     this.coeffs_w = param.coeffs_w;
     this.omega_sor = param.omega_sor;
   },
-  update(is_red: boolean) {
-    let max_error = 0;
-    const inner_indexs = is_red ? this.red_indexs : this.black_indexs;
-    for (let j = 0; j < inner_indexs.length; j++) {
-      const index = inner_indexs[j];
-      const potential =
-        this.coeffs_n[index] * this.potentials[index - this.cols] +
-        this.coeffs_s[index] * this.potentials[index + this.cols] +
-        this.coeffs_e[index] * this.potentials[index + 1] +
-        this.coeffs_w[index] * this.potentials[index - 1];
-      const delta = this.omega_sor * this.mask[index] * (potential - this.potentials[index]);
-      this.potentials[index] += delta;
-      const abs_delta = Math.abs(delta);
-      if (abs_delta > max_error) max_error = abs_delta;
+  update() {
+    try {
+      let seq = 0;
+      while (true) {
+        // seqが変更されるまで待機
+        while (Atomics.load(this.control, SEQ_IDX) === seq) { Atomics.wait(this.control, SEQ_IDX, seq); }
+        seq = Atomics.load(this.control, SEQ_IDX);
+        const phase = Atomics.load(this.control, PHASE_IDX);
+        if (phase === Phase.END) break;
+
+        const inner_indexs = phase === Phase.RED ? this.red_indexs : this.black_indexs;
+        let max_error = 0;
+        for (let j = 0; j < inner_indexs.length; j++) {
+          const index = inner_indexs[j];
+          const potential =
+            this.coeffs_n[index] * this.potentials[index - this.cols] +
+            this.coeffs_s[index] * this.potentials[index + this.cols] +
+            this.coeffs_e[index] * this.potentials[index + 1] +
+            this.coeffs_w[index] * this.potentials[index - 1];
+          const delta = this.omega_sor * this.mask[index] * (potential - this.potentials[index]);
+          this.potentials[index] += delta;
+          const abs_delta = Math.abs(delta);
+          if (abs_delta > max_error) max_error = abs_delta;
+        }
+        this.errors[this.worker_index] = max_error;
+        const prev_done = Atomics.add(this.control, DONE_IDX, 1);
+        // 計算終了を通知
+        if (prev_done + 1 === this.workers) { Atomics.notify(this.control, DONE_IDX, 1); }
+      }
+    } catch (err) {
+      if (err instanceof Error) {
+        console.error("worker update error:", this.worker_index, err.message, "\n", err.stack);
+      } else {
+        console.error("worker update error:", this.worker_index, err);
+      }
+      throw err;
     }
-    this.errors[this.worker_index] = max_error;
   }
 }
 
