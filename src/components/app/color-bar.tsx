@@ -74,8 +74,7 @@ export function ColorBar({ min, max, unit }: ColorBarProps) {
       transform="translateY(-50%)"
       zIndex={10}
       pointerEvents="none"
-      bg="bg.panel/85"
-      backdropFilter="blur(6px)"
+      bg="white"
       borderWidth="1px"
       borderRadius="md"
       px={2.5}

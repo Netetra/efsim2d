@@ -1,5 +1,5 @@
 import { expose } from "comlink";
-import { DONE_IDX, Phase, PHASE_IDX, SEQ_IDX } from "./fdm-dirichlet.const";
+import { DONE_IDX, Phase, PHASE_IDX, SEQ_IDX } from "./constants";
 
 export interface Parameter {
   workers: Readonly<number>;

@@ -1,7 +1,5 @@
-import { wrap } from "comlink";
 import type { Electrode, Environment, Insulator, Point, WorldSize } from "./world";
-import FDMDirichlet from "./solver/fdm-dirichlet?worker";
-import type { FDMDirichletApi } from "./solver/fdm-dirichlet";
+import * as fdm_dirichlet from "./solver/fdm-dirichlet";
 
 export type SolverMethod = "FDM" | "FEM";
 export type BoundaryRule = "dirichlet" | "neumann";
@@ -46,19 +44,11 @@ export type Output = {
 }
 
 export async function simulator(param: Param): Promise<Output> {
-  let result: Result | null;
   switch (param.solver_method) {
     case "FDM":
       switch (param.boundary_rule) {
         case "dirichlet":
-          const worker = new FDMDirichlet();
-          const api = wrap<FDMDirichletApi>(worker);
-          result = await api.solver(
-            param.world,
-            param.tolerance,
-            param.max_iterations,
-            param.omega_sor
-          );
+          const result = await fdm_dirichlet.solver_call(param);
           return { param, result };
       }
   }

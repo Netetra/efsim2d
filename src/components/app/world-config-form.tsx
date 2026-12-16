@@ -1,4 +1,4 @@
-import { Box, HStack, Input, InputGroup, NativeSelect, VStack } from "@chakra-ui/react";
+import { Box, HStack, Input, InputGroup, NativeSelect } from "@chakra-ui/react";
 import type { BoundaryRule, FDMParam, Param, SolverMethod } from "@lib/simulator";
 import { produce, type Draft } from "immer";
 import { NumberInput } from "@src/components/app";
@@ -28,7 +28,7 @@ export function WorldConfigForm() {
   const { isLoading } = useLoading();
   return (
     <Box>
-      <HStack mx="4" my="2">
+      <HStack mx="4" mb="2">
         <NativeSelect.Root disabled={isLoading}>
           <NativeSelect.Field
             value={param.solver_method}
@@ -62,95 +62,93 @@ export function WorldConfigForm() {
           <NativeSelect.Indicator />
         </NativeSelect.Root>
       </HStack>
-      <VStack>
-        <HStack mx="4" my="1">
-          <InputGroup startAddon="高さ" endAddon="mm">
+      <HStack mx="4" my="2">
+        <InputGroup startAddon="高さ" endAddon="mm">
+          <NumberInput
+            value={param.world.world_size.height}
+            disabled={isLoading}
+            onChange={(n) => {
+              setParam(
+                produce(param, (draft: Draft<Param>) => {
+                  draft.world.world_size.height = Math.abs(n);
+                })
+              );
+            }}
+          />
+        </InputGroup>
+        <InputGroup startAddon="幅" endAddon="mm">
+          <NumberInput
+            value={param.world.world_size.width}
+            disabled={isLoading}
+            onChange={(n) => {
+              setParam(
+                produce(param, (draft: Draft<Param>) => {
+                  draft.world.world_size.width = Math.abs(n);
+                })
+              );
+            }}
+          />
+        </InputGroup>
+      </HStack>
+      <HStack mx="4" my="2">
+        {
+          param.solver_method == "FDM" && <InputGroup startAddon="加速係数">
             <NumberInput
-              value={param.world.world_size.height}
+              value={param.omega_sor}
               disabled={isLoading}
               onChange={(n) => {
                 setParam(
-                  produce(param, (draft: Draft<Param>) => {
-                    draft.world.world_size.height = Math.abs(n);
+                  produce(param, (draft: Draft<FDMParam>) => {
+                    draft.omega_sor = Math.min(1.999, Math.max(Math.abs(n), 1));
                   })
                 );
               }}
             />
           </InputGroup>
-          <InputGroup startAddon="幅" endAddon="mm">
-            <NumberInput
-              value={param.world.world_size.width}
-              disabled={isLoading}
-              onChange={(n) => {
-                setParam(
-                  produce(param, (draft: Draft<Param>) => {
-                    draft.world.world_size.width = Math.abs(n);
-                  })
-                );
-              }}
-            />
-          </InputGroup>
-        </HStack>
-        <HStack mx="4" my="1">
-          {
-            param.solver_method == "FDM" && <InputGroup startAddon="加速係数">
-              <NumberInput
-                value={param.omega_sor}
-                disabled={isLoading}
-                onChange={(n) => {
-                  setParam(
-                    produce(param, (draft: Draft<FDMParam>) => {
-                      draft.omega_sor = Math.min(1.999, Math.max(Math.abs(n), 1));
-                    })
-                  );
-                }}
-              />
-            </InputGroup>
-          }
-          <InputGroup startAddon="分解能" endAddon="mm">
-            <NumberInput
-              value={param.world.step}
-              disabled={isLoading}
-              onChange={(n) => {
-                setParam(
-                  produce(param, (draft: Draft<Param>) => {
-                    draft.world.step = n;
-                  })
-                );
-              }}
-            />
-          </InputGroup>
-        </HStack>
-        <HStack mx="4" my="1">
-          <InputGroup startAddon="最大計算回数">
-            <Input
-              value={param.max_iterations}
-              type="number"
-              disabled={isLoading}
-              onChange={(e) => {
-                const n = e.target.value === "" ? 0 : e.target.valueAsNumber;
-                if (isNaN(n) || n < 0) { return; }
-                setParam(produce(param, (draft: Draft<Param>) => {
-                  draft.max_iterations = Math.floor(n);
-                }))
-                e.target.value = String(n);
-              }}
-            />
-          </InputGroup>
-          <InputGroup startAddon="許容誤差">
-            <NumberInput
-              value={param.tolerance}
-              disabled={isLoading}
-              onChange={(n) => {
-                setParam(
-                  produce(param, (draft: Draft<Param>) => {
-                    draft.tolerance = n;
-                  })
-                );
-              }}
-            />
-          </InputGroup>
-        </HStack>
-      </VStack>
+        }
+        <InputGroup startAddon="分解能" endAddon="mm">
+          <NumberInput
+            value={param.world.step}
+            disabled={isLoading}
+            onChange={(n) => {
+              setParam(
+                produce(param, (draft: Draft<Param>) => {
+                  draft.world.step = n;
+                })
+              );
+            }}
+          />
+        </InputGroup>
+      </HStack>
+      <HStack mx="4" mt="2">
+        <InputGroup startAddon="最大計算回数">
+          <Input
+            value={param.max_iterations}
+            type="number"
+            disabled={isLoading}
+            onChange={(e) => {
+              const n = e.target.value === "" ? 0 : e.target.valueAsNumber;
+              if (isNaN(n) || n < 0) { return; }
+              setParam(produce(param, (draft: Draft<Param>) => {
+                draft.max_iterations = Math.floor(n);
+              }))
+              e.target.value = String(n);
+            }}
+          />
+        </InputGroup>
+        <InputGroup startAddon="許容誤差">
+          <NumberInput
+            value={param.tolerance}
+            disabled={isLoading}
+            onChange={(n) => {
+              setParam(
+                produce(param, (draft: Draft<Param>) => {
+                  draft.tolerance = n;
+                })
+              );
+            }}
+          />
+        </InputGroup>
+      </HStack>
     </Box>);
 }

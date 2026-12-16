@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "lint:fix": "eslint . --fix"
+    "lint:fix": "eslint . --fix",
+    "schema": "ts-json-schema-generator --path lib/simulator.ts --type Param --tsconfig tsconfig.json --no-type-check --no-top-ref -o assets/schema.json"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
@@ -21,11 +22,13 @@
     "coi-serviceworker": "^0.1.7",
     "comlink": "^4.4.2",
     "deck.gl": "^9.4.2",
+    "dxf-parser": "^1.1.2",
     "immer": "^11.2.14",
     "next-themes": "^0.4.6",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
-    "react-icons": "^5.7.0"
+    "react-icons": "^5.7.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
@@ -45,6 +48,7 @@
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
     "rollup-plugin-visualizer": "^7.3.0",
+    "ts-json-schema-generator": "^2.10.0",
     "tsx": "^4.23.15",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.73.0",

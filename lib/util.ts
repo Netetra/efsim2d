@@ -1,5 +1,10 @@
 import type { Material, Point } from "./world";
 
+export type Coord = {
+  row: number;
+  col: number;
+};
+
 export function is_on_segment(p: Point, a: Point, b: Point): boolean {
   const dx = b.x - a.x;
   const dy = b.y - a.y;

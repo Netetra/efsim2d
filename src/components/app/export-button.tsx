@@ -11,7 +11,7 @@ export function ExportButton() {
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <Button variant="outline" size="sm">
+        <Button variant="outline" disabled={isLoading}>
           <LuFileOutput />
           エクスポート
         </Button>
@@ -26,11 +26,11 @@ export function ExportButton() {
                 data={JSON.stringify(param)}
               >パラメータ</DownloadTrigger>
             </Menu.Item>
-            <Menu.Item asChild key="result" value="result" disabled={result === null || isLoading}>
+            <Menu.Item asChild key="result" value="result" disabled={result === null || isLoading || true}>
               <DownloadTrigger
                 fileName="result.json"
                 mimeType="application/json"
-                data={JSON.stringify(result)}
+                data={JSON.stringify({})}
               >計算結果</DownloadTrigger>
             </Menu.Item>
           </Menu.Content>

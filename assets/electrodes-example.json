@@ -1,0 +1,83 @@
+{
+  "$schema": "./schema.json",
+  "solver_method": "FDM",
+  "boundary_rule": "dirichlet",
+  "max_iterations": 1000000,
+  "omega_sor": 1.85,
+  "tolerance": 1e-3,
+  "world": {
+    "world_size": {
+      "height": 100,
+      "width": 100
+    },
+    "step": 0.1,
+    "environment": {
+      "relative_permittivity": 1
+    },
+    "electrodes": [
+      {
+        "id": "abcdefghij",
+        "name": "電極1",
+        "position": {
+          "x": 25,
+          "y": 25
+        },
+        "contour": [
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": 5,
+            "y": -5
+          },
+          {
+            "x": -5,
+            "y": -5
+          },
+          {
+            "x": -5,
+            "y": 5
+          },
+          {
+            "x": 5,
+            "y": 5
+          }
+        ],
+        "potential": 10
+      },
+      {
+        "id": "klmnopqrst",
+        "name": "電極2",
+        "position": {
+          "x": -25,
+          "y": -25
+        },
+        "contour": [
+          {
+            "x": 5,
+            "y": 5
+          },
+          {
+            "x": 5,
+            "y": -5
+          },
+          {
+            "x": -5,
+            "y": -5
+          },
+          {
+            "x": -5,
+            "y": 5
+          },
+          {
+            "x": 5,
+            "y": 5
+          }
+        ],
+        "potential": -10
+      }
+    ],
+    "insulators": []
+  }
+}
