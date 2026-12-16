@@ -19,7 +19,6 @@ import {
   grid_layer,
   material_contour_layer,
   electric_potential_layer,
-  point_layer
 } from "@src/components/app/layer";
 import { potential_tooltip } from "@src/components/app/potential-tooltip";
 import { GRID_LAYER_CONFIG, MATERIAL_CONTOUR_LAYER_CONFIG } from "@src/config";
