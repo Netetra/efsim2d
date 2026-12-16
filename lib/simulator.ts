@@ -22,7 +22,10 @@ export type BaseParam<T extends SolverMethod> = {
   max_iterations: number;
 };
 
-export type FDMParam = BaseParam<"FDM"> & {};
+export type FDMParam = BaseParam<"FDM"> & {
+  omega_sor: number;
+};
+
 export type FEMParam = BaseParam<"FEM"> & {};
 
 export type Param = FDMParam | FEMParam;
@@ -54,6 +57,7 @@ export async function simulator(param: Param): Promise<Output> {
             param.world,
             param.tolerance,
             param.max_iterations,
+            param.omega_sor
           );
           return { param, result };
       }

@@ -40,6 +40,7 @@ export const TEST_PARAM1: Param = {
   boundary_rule: "dirichlet",
   tolerance: 1e-6,
   max_iterations: 10000,
+  omega_sor: 1.85,
   world: {
     world_size: { height: 500, width: 500 },
     step: 2,
@@ -97,6 +98,7 @@ export const TEST_PARAM2: Param = {
   boundary_rule: "dirichlet",
   tolerance: 1e-6,
   max_iterations: 10000,
+  omega_sor: 1.85,
   world: {
     world_size: { height: 100, width: 100 },
     step: 0.5,

@@ -77,7 +77,7 @@ function View({ potential_min, potential_max }: ViewProps) {
       GRID_LAYER_CONFIG,
     ),
     material_contour_layer(param.world, MATERIAL_CONTOUR_LAYER_CONFIG),
-    point_layer(param, result)
+    // point_layer(param, result)
   ];
   const widgets = [
     new ZoomWidget({}),

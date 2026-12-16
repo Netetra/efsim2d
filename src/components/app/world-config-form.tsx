@@ -1,5 +1,5 @@
 import { Box, HStack, Input, InputGroup, NativeSelect, VStack } from "@chakra-ui/react";
-import type { BoundaryRule, Param, SolverMethod } from "@lib/simulator";
+import type { BoundaryRule, FDMParam, Param, SolverMethod } from "@lib/simulator";
 import { produce, type Draft } from "immer";
 import { NumberInput } from "@src/components/app";
 import { useParam } from "@src/hooks/param";
@@ -92,6 +92,21 @@ export function WorldConfigForm() {
           </InputGroup>
         </HStack>
         <HStack mx="4" my="1">
+          {
+            param.solver_method == "FDM" && <InputGroup startAddon="加速係数">
+              <NumberInput
+                value={param.omega_sor}
+                disabled={isLoading}
+                onChange={(n) => {
+                  setParam(
+                    produce(param, (draft: Draft<FDMParam>) => {
+                      draft.omega_sor = Math.min(1.999, Math.max(Math.abs(n), 1));
+                    })
+                  );
+                }}
+              />
+            </InputGroup>
+          }
           <InputGroup startAddon="分解能" endAddon="mm">
             <NumberInput
               value={param.world.step}

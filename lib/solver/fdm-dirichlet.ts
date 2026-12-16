@@ -13,7 +13,7 @@ type Coord = {
 
 const api = {
   // FDM ディリクレ境界条件 Red-Black法
-  async solver(world: WorldParam, tolerance: number, max_iterations: number): Promise<Result> {
+  async solver(world: WorldParam, tolerance: number, max_iterations: number, omega_sor: number): Promise<Result> {
     try {
       const step = world.step;
       const rows = Math.floor(world.world_size.height / step) + 1;
@@ -91,8 +91,7 @@ const api = {
       }
 
       // Worker初期化
-      const omega_sor = 1.85;
-      const threads = navigator.hardwareConcurrency ?? 4;
+      const threads = (navigator.hardwareConcurrency ?? 4) - 1;
       const red_indexs_chunks = split_chunk(red_indexs, threads).map((v) => {
         const buffer = new SharedArrayBuffer(v.length * Uint32Array.BYTES_PER_ELEMENT);
         const chunk = new Uint32Array(buffer);

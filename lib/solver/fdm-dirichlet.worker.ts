@@ -53,39 +53,58 @@ const api = {
     this.omega_sor = param.omega_sor;
   },
   update() {
+    const {
+      control,
+      red_indexs,
+      black_indexs,
+      potentials,
+      coeffs_n,
+      coeffs_s,
+      coeffs_e,
+      coeffs_w,
+      cols,
+      omega_sor,
+      mask,
+      errors,
+      worker_index,
+      workers,
+    } = this;
     try {
       let seq = 0;
       while (true) {
         // seqが変更されるまで待機
-        while (Atomics.load(this.control, SEQ_IDX) === seq) { Atomics.wait(this.control, SEQ_IDX, seq); }
-        seq = Atomics.load(this.control, SEQ_IDX);
-        const phase = Atomics.load(this.control, PHASE_IDX);
+        while (Atomics.load(control, SEQ_IDX) === seq) { Atomics.wait(control, SEQ_IDX, seq); }
+        seq = Atomics.load(control, SEQ_IDX);
+        const phase = Atomics.load(control, PHASE_IDX);
         if (phase === Phase.END) break;
 
-        const inner_indexs = phase === Phase.RED ? this.red_indexs : this.black_indexs;
+        // 計算
+        const inner_indexs = phase === Phase.RED ? red_indexs : black_indexs;
         let max_error = 0;
-        for (let j = 0; j < inner_indexs.length; j++) {
+        const length = inner_indexs.length
+        for (let j = 0; j < length; j++) {
           const index = inner_indexs[j];
           const potential =
-            this.coeffs_n[index] * this.potentials[index - this.cols] +
-            this.coeffs_s[index] * this.potentials[index + this.cols] +
-            this.coeffs_e[index] * this.potentials[index + 1] +
-            this.coeffs_w[index] * this.potentials[index - 1];
-          const delta = this.omega_sor * this.mask[index] * (potential - this.potentials[index]);
-          this.potentials[index] += delta;
+            coeffs_n[index] * potentials[index - cols] +
+            coeffs_s[index] * potentials[index + cols] +
+            coeffs_e[index] * potentials[index + 1] +
+            coeffs_w[index] * potentials[index - 1];
+          const delta = omega_sor * mask[index] * (potential - potentials[index]);
+          potentials[index] += delta;
           const abs_delta = Math.abs(delta);
           if (abs_delta > max_error) max_error = abs_delta;
         }
-        this.errors[this.worker_index] = max_error;
-        const prev_done = Atomics.add(this.control, DONE_IDX, 1);
+        errors[worker_index] = max_error;
+
         // 計算終了を通知
-        if (prev_done + 1 === this.workers) { Atomics.notify(this.control, DONE_IDX, 1); }
+        const prev_done = Atomics.add(control, DONE_IDX, 1);
+        if (prev_done + 1 === workers) { Atomics.notify(control, DONE_IDX, 1); }
       }
     } catch (err) {
       if (err instanceof Error) {
-        console.error("worker update error:", this.worker_index, err.message, "\n", err.stack);
+        console.error("worker update error:", worker_index, err.message, "\n", err.stack);
       } else {
-        console.error("worker update error:", this.worker_index, err);
+        console.error("worker update error:", worker_index, err);
       }
       throw err;
     }
