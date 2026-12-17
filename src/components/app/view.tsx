@@ -55,7 +55,7 @@ function View({ potential_min, potential_max }: ViewProps) {
   const { result } = useResult();
   const [viewState, setViewState] = useState<OrthographicViewState>({
     target: [0, 0],
-    zoom: 0,
+    zoom: 3,
   });
   const [gridEnabled, setGridEnabled] = useState(true);
   const view = new OrthographicView({

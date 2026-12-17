@@ -3,11 +3,11 @@ import { useEffect, useState } from "react";
 export function NumberInput({
   value,
   onChange,
-  disabled
+  disabled = false
 }: {
   value: number;
   onChange: (next: number) => void;
-  disabled: boolean;
+  disabled?: boolean;
 }) {
   const [draftText, setDraftText] = useState(String(value));
   useEffect(() => {
