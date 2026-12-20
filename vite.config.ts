@@ -1,7 +1,7 @@
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import comlink from "vite-plugin-comlink"
-import { visualizer } from"rollup-plugin-visualizer";
+import { visualizer } from "rollup-plugin-visualizer";
 import { defineConfig } from "vite";
 import fs from 'node:fs';
 import path from 'node:path';
@@ -14,7 +14,6 @@ export default defineConfig({
     tsconfigPaths: true,
   },
   devtools: {
-    // Remove this `apply` property to enable devtools for build as well
     apply: "serve",
   },
   plugins: [
@@ -34,7 +33,6 @@ export default defineConfig({
           next();
         });
       },
-      // 2. npm run build 時：dist/ へコピーする
       closeBundle() {
         const destDir = path.resolve(import.meta.dirname, 'dist');
         if (fs.existsSync(destDir)) {

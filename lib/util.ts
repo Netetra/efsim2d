@@ -24,9 +24,13 @@ export function is_inside_material(point: Point, material: Material): boolean {
   let inside = false;
   for (let i = 1; i < n; i++) {
     const a = { x: contour[i].x + position.x, y: contour[i].y + position.y };
-    const b = { x: contour[i - 1].x + position.x, y: contour[i - 1].y + position.y };
+    const b = {
+      x: contour[i - 1].x + position.x,
+      y: contour[i - 1].y + position.y,
+    };
     if (is_on_segment(point, a, b)) return true;
-    const intersects = a.y > point.y !== b.y > point.y &&
+    const intersects =
+      a.y > point.y !== b.y > point.y &&
       point.x < ((b.x - a.x) * (point.y - a.y)) / (b.y - a.y) + a.x;
     if (intersects) {
       inside = !inside;
@@ -35,7 +39,10 @@ export function is_inside_material(point: Point, material: Material): boolean {
   return inside;
 }
 
-export function minmax<T>(objects: T[], cb: (v: T) => number): { min: number, max: number } {
+export function minmax<T>(
+  objects: T[],
+  cb: (v: T) => number,
+): { min: number; max: number } {
   let min: number = +Infinity;
   let max: number = -Infinity;
   const array = objects.map((p) => cb(p));

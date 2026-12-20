@@ -1,13 +1,4 @@
-export { ElectrodeInfo, InsulatorInfo } from "@src/components/app/material-info";
-export { MaterialTab } from "@src/components/app/material-tab";
-export { NumberInput } from "@src/components/app/number-input";
-export { RunButton } from "@src/components/app/run-button";
-export { SideBar } from "@src/components/app/sidebar";
-export { ViewContainer } from "@src/components/app/view";
-export { WorldConfigForm } from "@src/components/app/world-config-form";
-export { DeleteMaterialButton } from "@src/components/app/delete-material-button";
-export { ExportButton } from "@src/components/app/export-button";
-export { ColorBar } from "@src/components/app/color-bar";
-export { AddMaterial } from "@src/components/app/add-material";
-export { GithubLink } from "@src/components/app/github-link";
-export { ImportButton } from "@src/components/app/import-button";
+export * from "./ViewContainer";
+export * from "./Toolbar";
+export * from "./ParameterForm";
+export * from "./MaterialTab";

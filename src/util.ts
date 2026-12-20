@@ -1,21 +1,39 @@
 import type { MaterialId } from "@lib/world";
 import { flushSync } from "react-dom";
 import { createRoot } from "react-dom/client";
-import { MATERIAL_ID_LENGTH } from "./config";
+import { renderToStaticMarkup } from "react-dom/server";
 
 export type RGBAColor = [number, number, number];
 
+const COLORS: RGBAColor[] = [
+  [0, 0, 127],
+  [0, 0, 240],
+  [0, 99, 255],
+  [0, 212, 255],
+  [70, 255, 184],
+  [184, 255, 70],
+  [255, 212, 0],
+  [255, 99, 0],
+  [240, 0, 0],
+  [127, 0, 0],
+];
+
 export function get_color(
-  colors: RGBAColor[],
   min: number,
   max: number,
   value: number,
+  colors: RGBAColor[] = COLORS,
 ): RGBAColor {
   if (colors.length === 0) return [0, 0, 0];
   if (colors.length === 1) return [...colors[0]] as RGBAColor;
 
   const span = max - min;
-  if (span <= 0 || Number.isNaN(value) || Number.isNaN(min) || Number.isNaN(max)) {
+  if (
+    span <= 0 ||
+    Number.isNaN(value) ||
+    Number.isNaN(min) ||
+    Number.isNaN(max)
+  ) {
     const midIdx = Math.floor(colors.length / 2);
     return [...colors[midIdx]] as RGBAColor;
   }
@@ -38,7 +56,7 @@ export function get_color(
 }
 
 export function render_html(element: React.ReactElement): string {
-  const div = document.createElement('div');
+  const div = document.createElement("div");
   const root = createRoot(div);
   flushSync(() => {
     root.render(element);
@@ -48,25 +66,22 @@ export function render_html(element: React.ReactElement): string {
   return html;
 }
 
-export function createId(): MaterialId {
-  const charset = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
-  const array = new Uint32Array(MATERIAL_ID_LENGTH);
+export function createId(length: number = 10): MaterialId {
+  const charset =
+    "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
+  const array = new Uint32Array(length);
   crypto.getRandomValues(array);
-  let id = '';
+  let id = "";
   for (let i = 0; i < array.length; i++) {
     id += charset[array[i] % charset.length];
   }
   return id;
-};
+}
 
-export function rem_to_px(rem: number | string): number {
-  const numeric_rem = typeof rem === "string" ? parseFloat(rem) : rem;
-  if (Number.isNaN(numeric_rem)) return 0;
-  if (typeof window === "undefined") {
-    return numeric_rem * 16;
-  }
-  const root_font_size = parseFloat(
-    getComputedStyle(document.documentElement).fontSize
-  );
-  return numeric_rem * (root_font_size || 16);
+export function gen_dataurl(iconElement: React.ReactElement): string {
+  const svg_string = renderToStaticMarkup(iconElement);
+  const svg_with_xmlns = svg_string.includes("xmlns=")
+    ? svg_string
+    : svg_string.replace("<svg", '<svg xmlns="http://w3.org"');
+  return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg_with_xmlns)}`;
 }

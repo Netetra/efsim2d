@@ -1,40 +1,21 @@
 import { z } from "zod";
-import type { FDMParam, FEMParam, Param, WorldParam } from "@lib/simulator";
-import type {
-  Contour,
-  Electrode,
-  Environment,
-  Insulator,
-  Material,
-  MaterialId,
-  Point,
-  RelativePermittivity,
-  WorldSize
-} from "@lib/world";
-
-export const RelativePermittivitySchema =
-  z.number() satisfies z.ZodType<RelativePermittivity>;
-
-export const WorldSizeSchema = z.object({
-  height: z.number(),
-  width: z.number(),
-}) satisfies z.ZodType<WorldSize>;
+import type { Param } from "@lib/api";
 
 export const PointSchema = z.object({
   x: z.number(),
   y: z.number(),
-}) satisfies z.ZodType<Point>;
+});
 
-export const ContourSchema = z.array(PointSchema) satisfies z.ZodType<Contour>;
+export const ContourSchema = z.array(PointSchema);
 
-export const MaterialIdSchema = z.string() satisfies z.ZodType<MaterialId>;
+export const RelativePermittivitySchema = z.number();
 
 export const EnvironmentSchema = z.object({
   relative_permittivity: RelativePermittivitySchema,
-}) satisfies z.ZodType<Environment>;
+});
 
 const base_material = {
-  id: MaterialIdSchema,
+  id: z.string(),
   name: z.string(),
   position: PointSchema,
   contour: ContourSchema,
@@ -42,49 +23,54 @@ const base_material = {
 
 export const ElectrodeSchema = z.object({
   ...base_material,
+  type: z.literal("electrode"),
   potential: z.number(),
-}) satisfies z.ZodType<Electrode>;
+});
 
 export const InsulatorSchema = z.object({
   ...base_material,
+  type: z.literal("insulator"),
   relative_permittivity: RelativePermittivitySchema,
-}) satisfies z.ZodType<Insulator>;
+});
 
-export const MaterialSchema = z.union([
+export const MaterialSchema = z.discriminatedUnion("type", [
   ElectrodeSchema,
   InsulatorSchema,
-]) satisfies z.ZodType<Material>;
+]);
 
-export const SolverMethodSchema = z.enum(["FDM", "FEM"]);
-export const BoundaryRuleSchema = z.enum(["dirichlet", "neumann"]);
-
-export const WorldParamSchema = z.object({
-  world_size: WorldSizeSchema,
-  step: z.number(),
+export const WorldSchema = z.object({
+  height: z.number().positive(),
+  width: z.number().positive(),
   environment: EnvironmentSchema,
   electrodes: z.array(ElectrodeSchema),
   insulators: z.array(InsulatorSchema),
-}) satisfies z.ZodType<WorldParam>;
+});
+
+export const SolverMethodSchema = z.enum(["FDM"]);
+export const BoundaryRuleSchema = z.enum(["dirichlet"]);
 
 const base_param = {
   boundary_rule: BoundaryRuleSchema,
-  world: WorldParamSchema,
-  tolerance: z.number(),
-  max_iterations: z.number().int(),
+  world: WorldSchema,
+  tolerance: z.number().positive(),
+  max_iterations: z.number().int().positive(),
 };
 
 export const FDMParamSchema = z.object({
   ...base_param,
   solver_method: z.literal("FDM"),
   omega_sor: z.number(),
-}) satisfies z.ZodType<FDMParam>;
-
-export const FEMParamSchema = z.object({
-  ...base_param,
-  solver_method: z.literal("FEM"),
-}) satisfies z.ZodType<FEMParam>;
+  step: z.number().positive(),
+});
 
 export const ParamSchema = z.discriminatedUnion("solver_method", [
   FDMParamSchema,
-  FEMParamSchema,
-]) satisfies z.ZodType<Param>;
+]);
+
+type _Check = z.infer<typeof ParamSchema> extends Param ? true : never;
+const _check: _Check = true;
+void _check;
+
+export function parseParam(json: unknown): Param {
+  return ParamSchema.parse(json);
+}

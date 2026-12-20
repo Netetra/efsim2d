@@ -9,7 +9,8 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "lint:fix": "eslint . --fix",
-    "schema": "ts-json-schema-generator --path lib/simulator.ts --type Param --tsconfig tsconfig.json --no-type-check --no-top-ref -o assets/schema.json"
+    "format": "prettier --write 'src/**/*.{ts,tsx}' 'lib/**/*.ts'",
+    "generate:schema": "ts-json-schema-generator --path lib/api.ts --type Param -o assets/param.schema.json"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",
@@ -28,6 +29,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
+    "use-immer": "^0.11.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -47,6 +49,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.8",
     "globals": "^17.14.0",
+    "prettier": "^3.10.3",
     "rollup-plugin-visualizer": "^7.3.0",
     "ts-json-schema-generator": "^2.10.0",
     "tsx": "^4.23.15",

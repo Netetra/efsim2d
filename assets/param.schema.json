@@ -1,0 +1,190 @@
+{
+  "$ref": "#/definitions/Param",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "BoundaryRule": {
+      "const": "dirichlet",
+      "type": "string"
+    },
+    "Contour": {
+      "items": {
+        "$ref": "#/definitions/Point"
+      },
+      "type": "array"
+    },
+    "Electrode": {
+      "additionalProperties": false,
+      "properties": {
+        "contour": {
+          "$ref": "#/definitions/Contour"
+        },
+        "id": {
+          "$ref": "#/definitions/MaterialId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/definitions/Point"
+        },
+        "potential": {
+          "type": "number"
+        },
+        "type": {
+          "const": "electrode",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contour",
+        "id",
+        "name",
+        "position",
+        "potential",
+        "type"
+      ],
+      "type": "object"
+    },
+    "Environment": {
+      "additionalProperties": false,
+      "properties": {
+        "relative_permittivity": {
+          "$ref": "#/definitions/RelativePermittivity"
+        }
+      },
+      "required": [
+        "relative_permittivity"
+      ],
+      "type": "object"
+    },
+    "FDMParam": {
+      "additionalProperties": false,
+      "properties": {
+        "boundary_rule": {
+          "$ref": "#/definitions/BoundaryRule"
+        },
+        "max_iterations": {
+          "type": "number"
+        },
+        "omega_sor": {
+          "type": "number"
+        },
+        "solver_method": {
+          "const": "FDM",
+          "type": "string"
+        },
+        "step": {
+          "type": "number"
+        },
+        "tolerance": {
+          "type": "number"
+        },
+        "world": {
+          "$ref": "#/definitions/World"
+        }
+      },
+      "required": [
+        "boundary_rule",
+        "max_iterations",
+        "omega_sor",
+        "solver_method",
+        "step",
+        "tolerance",
+        "world"
+      ],
+      "type": "object"
+    },
+    "Insulator": {
+      "additionalProperties": false,
+      "properties": {
+        "contour": {
+          "$ref": "#/definitions/Contour"
+        },
+        "id": {
+          "$ref": "#/definitions/MaterialId"
+        },
+        "name": {
+          "type": "string"
+        },
+        "position": {
+          "$ref": "#/definitions/Point"
+        },
+        "relative_permittivity": {
+          "$ref": "#/definitions/RelativePermittivity"
+        },
+        "type": {
+          "const": "insulator",
+          "type": "string"
+        }
+      },
+      "required": [
+        "contour",
+        "id",
+        "name",
+        "position",
+        "relative_permittivity",
+        "type"
+      ],
+      "type": "object"
+    },
+    "MaterialId": {
+      "type": "string"
+    },
+    "Param": {
+      "$ref": "#/definitions/FDMParam"
+    },
+    "Point": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    },
+    "RelativePermittivity": {
+      "type": "number"
+    },
+    "World": {
+      "additionalProperties": false,
+      "properties": {
+        "electrodes": {
+          "items": {
+            "$ref": "#/definitions/Electrode"
+          },
+          "type": "array"
+        },
+        "environment": {
+          "$ref": "#/definitions/Environment"
+        },
+        "height": {
+          "type": "number"
+        },
+        "insulators": {
+          "items": {
+            "$ref": "#/definitions/Insulator"
+          },
+          "type": "array"
+        },
+        "width": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "height",
+        "width",
+        "environment",
+        "electrodes",
+        "insulators"
+      ],
+      "type": "object"
+    }
+  }
+}

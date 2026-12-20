@@ -4,18 +4,18 @@ import { DONE_IDX, Phase, PHASE_IDX, SEQ_IDX } from "./constants";
 export interface Parameter {
   workers: Readonly<number>;
   worker_index: Readonly<number>;
-  control: Int32Array<SharedArrayBuffer>,
-  errors: Float64Array<SharedArrayBuffer>,
+  control: Int32Array<SharedArrayBuffer>;
+  errors: Float64Array<SharedArrayBuffer>;
   cols: Readonly<number>;
   inner_points: Readonly<number>;
-  red_indexs: Readonly<Uint32Array<SharedArrayBuffer>>,
-  black_indexs: Readonly<Uint32Array<SharedArrayBuffer>>,
-  potentials: Float64Array<SharedArrayBuffer>,
-  mask: Readonly<Uint8Array<SharedArrayBuffer>>,
-  coeffs_n: Readonly<Float64Array<SharedArrayBuffer>>,
-  coeffs_s: Readonly<Float64Array<SharedArrayBuffer>>,
-  coeffs_e: Readonly<Float64Array<SharedArrayBuffer>>,
-  coeffs_w: Readonly<Float64Array<SharedArrayBuffer>>,
+  red_indexs: Readonly<Uint32Array<SharedArrayBuffer>>;
+  black_indexs: Readonly<Uint32Array<SharedArrayBuffer>>;
+  potentials: Float64Array<SharedArrayBuffer>;
+  mask: Readonly<Uint8Array<SharedArrayBuffer>>;
+  coeffs_n: Readonly<Float64Array<SharedArrayBuffer>>;
+  coeffs_s: Readonly<Float64Array<SharedArrayBuffer>>;
+  coeffs_e: Readonly<Float64Array<SharedArrayBuffer>>;
+  coeffs_w: Readonly<Float64Array<SharedArrayBuffer>>;
   omega_sor: Readonly<number>;
 }
 
@@ -73,7 +73,9 @@ const api = {
       let seq = 0;
       while (true) {
         // seqが変更されるまで待機
-        while (Atomics.load(control, SEQ_IDX) === seq) { Atomics.wait(control, SEQ_IDX, seq); }
+        while (Atomics.load(control, SEQ_IDX) === seq) {
+          Atomics.wait(control, SEQ_IDX, seq);
+        }
         seq = Atomics.load(control, SEQ_IDX);
         const phase = Atomics.load(control, PHASE_IDX);
         if (phase === Phase.END) break;
@@ -81,7 +83,7 @@ const api = {
         // 計算
         const inner_indexs = phase === Phase.RED ? red_indexs : black_indexs;
         let max_error = 0;
-        const length = inner_indexs.length
+        const length = inner_indexs.length;
         for (let j = 0; j < length; j++) {
           const index = inner_indexs[j];
           const potential =
@@ -89,7 +91,8 @@ const api = {
             coeffs_s[index] * potentials[index + cols] +
             coeffs_e[index] * potentials[index + 1] +
             coeffs_w[index] * potentials[index - 1];
-          const delta = omega_sor * mask[index] * (potential - potentials[index]);
+          const delta =
+            omega_sor * mask[index] * (potential - potentials[index]);
           potentials[index] += delta;
           const abs_delta = Math.abs(delta);
           if (abs_delta > max_error) max_error = abs_delta;
@@ -98,18 +101,26 @@ const api = {
 
         // 計算終了を通知
         const prev_done = Atomics.add(control, DONE_IDX, 1);
-        if (prev_done + 1 === workers) { Atomics.notify(control, DONE_IDX, 1); }
+        if (prev_done + 1 === workers) {
+          Atomics.notify(control, DONE_IDX, 1);
+        }
       }
     } catch (err) {
       if (err instanceof Error) {
-        console.error("worker update error:", worker_index, err.message, "\n", err.stack);
+        console.error(
+          "worker update error:",
+          worker_index,
+          err.message,
+          "\n",
+          err.stack,
+        );
       } else {
         console.error("worker update error:", worker_index, err);
       }
       throw err;
     }
-  }
-}
+  },
+};
 
 export type FDMDirichletWorkerApi = typeof api;
 expose(api);

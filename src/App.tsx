@@ -1,32 +1,45 @@
-import { Flex } from "@chakra-ui/react";
-import { useEffect, } from "react";
+import { Flex, Stack } from "@chakra-ui/react";
+import {
+  MaterialTab,
+  ParameterForm,
+  Toolbar,
+  ViewContainer,
+} from "./components/app";
+import { use, useEffect } from "react";
+import { ParameterContext, StateContext } from "./contexts";
+import type { Result } from "@lib/api";
+import { useImmer } from "use-immer";
 import { simulator } from "@lib/simulator";
-import { ViewContainer, SideBar } from "@src/components/app";
-import { useParam } from "@src/hooks/param";
-import { useLoading } from "@src/hooks/loading";
-import { useResult } from "@src/hooks/result";
+import { AddMaterialModal } from "./components/app/AddMaterialModal";
 
 export default function App() {
-  const { param } = useParam();
-  const { setResult } = useResult();
-  const { isLoading, setIsLoading } = useLoading();
+  const { state, setState } = use(StateContext)!;
+  const { param, setParam } = use(ParameterContext)!;
+  const [result, setResult] = useImmer<Result | null>(null);
   useEffect(() => {
-    if (isLoading) {
-      const simulation = async () => {
+    const simulation = async () => {
+      if (state === "calculate") {
+        setState("calculating");
         const output = await simulator(param);
+        setParam(param);
         setResult(output.result);
-        setIsLoading(false);
+        setState("idle");
       }
-      simulation();
-    }
-  }, [isLoading]);
+    };
+    simulation();
+  }, [state]);
   useEffect(() => {
     setResult(null);
-  }, [param])
+  }, [param]);
   return (
     <Flex direction="row" height="100dvh" width="100vw">
-      <SideBar/>
-      <ViewContainer/>
+      <Stack minW="42rem" h="100dvh">
+        <Toolbar />
+        <ParameterForm />
+        <MaterialTab />
+      </Stack>
+      <ViewContainer output={{ param, result }} />
+      <AddMaterialModal />
     </Flex>
   );
 }
