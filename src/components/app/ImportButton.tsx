@@ -22,7 +22,6 @@ export function ImportButton() {
         try {
           const param = parse_param(json);
           setParam(param);
-          return;
         } catch {
           toaster.error({
             title: "パラメータ取り込み失敗",

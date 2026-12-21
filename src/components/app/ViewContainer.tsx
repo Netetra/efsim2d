@@ -6,6 +6,7 @@ import {
   OrthographicView,
   type ViewStateChangeParameters,
   type OrthographicViewState,
+  type PickingInfo,
 } from "@deck.gl/core";
 import { IconWidget, InfoWidget, ZoomWidget } from "@deck.gl/widgets";
 import { ColorBar } from "./view";
@@ -15,8 +16,29 @@ import type { SimulationParam, SimulationResult } from "@lib/api";
 import { gen_dataurl } from "@src/util";
 import "@deck.gl/widgets/stylesheet.css";
 import { StateContext } from "@src/contexts";
+import { potential_tooltip } from "./view/potential-tooltip";
 
 type ViewState = OrthographicViewState;
+
+function splits(zoom: number): number {
+  const base = 3;
+  const step = Math.log2(10);
+  const tmp = zoom - base;
+  let v = 0.1;
+  if (tmp < step * 2) v = 1;
+  if (tmp < step * 1) v = 10;
+  if (tmp < step * 0) v = 100;
+  if (tmp < step * -1) v = 1000;
+  if (tmp < step * -2) v = 1000;
+  return v;
+}
+
+function get_tooltip(info: PickingInfo): any {
+  if (!info.object) return null;
+  return {
+    html: potential_tooltip(info.object),
+  };
+}
 
 export type Props = {
   param: SimulationParam;
@@ -42,7 +64,8 @@ export function ViewContainer({ param, result }: Props) {
   const layers = [
     ElectricPotentialLayer({ param, result }),
     MaterialContourLayer({ param }),
-    gridEnabled && GridLayer({ param }),
+    gridEnabled &&
+      GridLayer({ param, splits: splits(viewState.zoom as number) }),
   ];
   const widgets = [
     new ZoomWidget({}),
@@ -53,7 +76,18 @@ export function ViewContainer({ param, result }: Props) {
         setGridEnabled((p) => !p);
       },
     }),
-    new InfoWidget({ mode: "hover" }),
+    new InfoWidget({
+      mode: "hover",
+      getTooltip: get_tooltip,
+      arrow: false,
+      style: {
+        color: "#18181b",
+        fontSize: "0.875rem",
+        lineHeight: "1.4",
+        padding: "0.5rem 0.75rem",
+        borderRadius: "0.375rem",
+      },
+    }),
   ];
   return (
     <Box flex="1" position="relative">

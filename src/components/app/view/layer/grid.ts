@@ -9,10 +9,6 @@ type GridLine = {
   style: LineStyle;
 };
 
-export interface Props {
-  param: SimulationParam;
-}
-
 function axis_lines(
   hw: number,
   hh: number,
@@ -43,12 +39,12 @@ function grid_lines(
   hh: number,
   minor_style: LineStyle,
   majar_style: LineStyle,
+  splits: number,
 ) {
-  const step = 10;
   const lines: GridLine[] = [];
   // eslint-disable-next-line no-constant-condition
   for (let i = 1; true; i++) {
-    const gx = step * i;
+    const gx = splits * i;
     if (gx > hw) break;
     const grid_style = i % 10 === 0 ? majar_style : minor_style;
     lines.push({ from: [gx, hh], to: [gx, -hh], style: grid_style });
@@ -56,7 +52,7 @@ function grid_lines(
   }
   // eslint-disable-next-line no-constant-condition
   for (let i = 1; true; i++) {
-    const gy = step * i;
+    const gy = splits * i;
     if (gy > hh) break;
     const grid_style = i % 10 === 0 ? majar_style : minor_style;
     lines.push({ from: [hw, gy], to: [-hw, gy], style: grid_style });
@@ -65,18 +61,23 @@ function grid_lines(
   return lines;
 }
 
-export function GridLayer({ param }: Props): LineLayer {
+export interface Props {
+  param: SimulationParam;
+  splits: number;
+}
+
+export function GridLayer({ param, splits }: Props): LineLayer {
   const x_axis_style: LineStyle = { color: [255, 0, 0, 75], width: 2 };
   const y_axis_style: LineStyle = { color: [0, 255, 0, 75], width: 2 };
   const boarder_style: LineStyle = { color: [100, 100, 100], width: 3 };
-  const majar_style: LineStyle = { color: [75, 75, 75, 75], width: 3 };
+  const majar_style: LineStyle = { color: [75, 75, 75, 100], width: 3 };
   const minor_style: LineStyle = { color: [50, 50, 50, 75], width: 1 };
   const hw = param.world.width / 2 + param.step / 2;
   const hh = param.world.height / 2 + param.step / 2;
   const lines: GridLine[] = [
     ...axis_lines(hw, hh, x_axis_style, y_axis_style),
     ...boarder_lines(hw, hh, boarder_style),
-    ...grid_lines(hw, hh, minor_style, majar_style),
+    ...grid_lines(hw, hh, minor_style, majar_style, splits),
   ];
   return new LineLayer({
     id: "grid-layer",

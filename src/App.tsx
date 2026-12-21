@@ -15,7 +15,7 @@ import { toaster, Toaster } from "./components/ui/toaster";
 
 export default function App() {
   const { state, setState } = use(StateContext)!;
-  const { param, setParam } = use(ParameterContext)!;
+  const { param } = use(ParameterContext)!;
   const [result, setResult] = useImmer<SimulationResult | null>(null);
   useEffect(() => {
     const simulation = async () => {
@@ -26,9 +26,8 @@ export default function App() {
           toaster.success({
             title: "計算完了",
             description: `計算回数: ${output.data.result.iterations}`,
-            duration: 3000,
+            duration: 5000,
           });
-          setParam(output.data.param);
           setResult(output.data.result);
         } else {
           toaster.error({
