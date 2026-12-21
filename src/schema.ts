@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { Param } from "@lib/api";
+import type { Contour } from "@lib/world";
 
 export const PointSchema = z.object({
   x: z.number(),
@@ -71,6 +72,10 @@ type _Check = z.infer<typeof ParamSchema> extends Param ? true : never;
 const _check: _Check = true;
 void _check;
 
-export function parseParam(json: unknown): Param {
+export function parse_param(json: unknown): Param {
   return ParamSchema.parse(json);
+}
+
+export function parse_contour(json: unknown): Contour {
+  return ContourSchema.parse(json);
 }

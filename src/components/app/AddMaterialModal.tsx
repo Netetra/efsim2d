@@ -165,7 +165,7 @@ export function AddMaterialModal() {
         <Field.Root required>
           <Field.Label>形状</Field.Label>
           <HStack>
-            <ImportContourButton setContour={setContour} />
+            <ImportContourButton value={contour} setValue={setContour} />
           </HStack>
         </Field.Root>
         <HStack width="100%" justify="flex-end">

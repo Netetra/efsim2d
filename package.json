@@ -10,7 +10,8 @@
     "preview": "vite preview",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write 'src/**/*.{ts,tsx}' 'lib/**/*.ts'",
-    "generate:schema": "ts-json-schema-generator --path lib/api.ts --type Param -o assets/param.schema.json"
+    "gen-schema:param": "ts-json-schema-generator --path lib/api.ts --type Param -o assets/param.schema.json",
+    "gen-schema:contour": "ts-json-schema-generator --path lib/world.ts --type Contour -o assets/contour.schema.json"
   },
   "dependencies": {
     "@chakra-ui/react": "^3.38.0",

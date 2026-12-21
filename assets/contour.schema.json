@@ -1,0 +1,28 @@
+{
+  "$ref": "#/definitions/Contour",
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "definitions": {
+    "Contour": {
+      "items": {
+        "$ref": "#/definitions/Point"
+      },
+      "type": "array"
+    },
+    "Point": {
+      "additionalProperties": false,
+      "properties": {
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "x",
+        "y"
+      ],
+      "type": "object"
+    }
+  }
+}

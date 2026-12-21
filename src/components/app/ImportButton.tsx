@@ -2,7 +2,7 @@ import { Button, FileUpload, useFileUpload } from "@chakra-ui/react";
 import { LuFileInput } from "react-icons/lu";
 import { use, useEffect } from "react";
 import { ParameterContext } from "@src/contexts";
-import { parseParam } from "@src/schema";
+import { parse_param } from "@src/schema";
 
 export function ImportButton() {
   const { setParam } = use(ParameterContext)!;
@@ -17,7 +17,7 @@ export function ImportButton() {
       if (file) {
         const content = await file.text();
         const json = JSON.parse(content);
-        const param = parseParam(json);
+        const param = parse_param(json);
         setParam(param);
         file_upload.clearFiles();
       }
