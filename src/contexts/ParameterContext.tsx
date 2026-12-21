@@ -1,8 +1,8 @@
-import type { Param } from "@lib/api";
+import type { SimulationParam } from "@lib/api";
 import { createContext, type ReactNode } from "react";
 import { useImmer, type Updater } from "use-immer";
 
-export const INIT_PARAM: Param = {
+export const INIT_PARAM: SimulationParam = {
   solver_method: "FDM",
   boundary_rule: "dirichlet",
   tolerance: 1e-3,
@@ -21,8 +21,8 @@ export const INIT_PARAM: Param = {
 };
 
 export type ContextValue = {
-  param: Param;
-  setParam: Updater<Param>;
+  param: SimulationParam;
+  setParam: Updater<SimulationParam>;
 };
 
 export const ParameterContext = createContext<ContextValue | null>(null);

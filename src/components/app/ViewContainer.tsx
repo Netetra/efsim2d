@@ -11,7 +11,7 @@ import { IconWidget, InfoWidget, ZoomWidget } from "@deck.gl/widgets";
 import { ColorBar } from "./view";
 import { ElectricPotentialLayer, GridLayer } from "./view/layer";
 import { MaterialContourLayer } from "./view/layer";
-import type { Output } from "@lib/api";
+import type { SimulationParam, SimulationResult } from "@lib/api";
 import { gen_dataurl } from "@src/util";
 import "@deck.gl/widgets/stylesheet.css";
 import { StateContext } from "@src/contexts";
@@ -19,10 +19,11 @@ import { StateContext } from "@src/contexts";
 type ViewState = OrthographicViewState;
 
 export type Props = {
-  output: Output;
+  param: SimulationParam;
+  result: SimulationResult | null;
 };
 
-export function ViewContainer({ output: { param, result } }: Props) {
+export function ViewContainer({ param, result }: Props) {
   const [gridEnabled, setGridEnabled] = useState(true);
   const { state } = use(StateContext)!;
   const [viewState, setViewState] = useState<ViewState>({

@@ -2,7 +2,7 @@ import type { Color } from "deck.gl";
 import { PolygonLayer } from "@deck.gl/layers";
 import type { Material, Point } from "@lib/world";
 import type { LineStyle } from ".";
-import type { Param } from "@lib/api";
+import type { SimulationParam } from "@lib/api";
 
 export type MaterialContourConfig = {
   line_style: LineStyle;
@@ -10,7 +10,7 @@ export type MaterialContourConfig = {
 };
 
 export interface Props {
-  param: Param;
+  param: SimulationParam;
 }
 
 export function MaterialContourLayer({ param }: Props): PolygonLayer {

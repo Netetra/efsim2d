@@ -3,7 +3,7 @@ import type { Electrode, Insulator, Material } from "@lib/world";
 import { NumericField } from "./NumericField";
 import { ParameterContext } from "@src/contexts";
 import { use } from "react";
-import type { Param } from "@lib/api";
+import type { SimulationParam } from "@lib/api";
 import type { Draft, WritableNonArrayDraft } from "immer";
 import { DeleteMaterialButton } from "./DeleteMaterialButton";
 
@@ -18,13 +18,13 @@ type DraftMaterial = DraftElectrode | DraftInsulator;
 export function MaterialInfo({ material }: Props) {
   const { setParam } = use(ParameterContext)!;
   const setElectrode = (cb: (de: DraftElectrode) => void) => {
-    setParam((p: Draft<Param>) => {
+    setParam((p: Draft<SimulationParam>) => {
       const e = p.world.electrodes.find((e) => e.id === material.id)!;
       cb(e);
     });
   };
   const setInsulator = (cb: (di: DraftInsulator) => void) => {
-    setParam((p: Draft<Param>) => {
+    setParam((p: Draft<SimulationParam>) => {
       const e = p.world.insulators.find((e) => e.id === material.id)!;
       cb(e);
     });

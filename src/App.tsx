@@ -8,21 +8,34 @@ import {
 } from "./components/app";
 import { use, useEffect } from "react";
 import { ParameterContext, StateContext } from "./contexts";
-import type { Result } from "@lib/api";
+import type { SimulationResult } from "@lib/api";
 import { useImmer } from "use-immer";
 import { simulator } from "@lib/simulator";
+import { toaster, Toaster } from "./components/ui/toaster";
 
 export default function App() {
   const { state, setState } = use(StateContext)!;
   const { param, setParam } = use(ParameterContext)!;
-  const [result, setResult] = useImmer<Result | null>(null);
+  const [result, setResult] = useImmer<SimulationResult | null>(null);
   useEffect(() => {
     const simulation = async () => {
       if (state === "calculate") {
         setState("calculating");
         const output = await simulator(param);
-        setParam(param);
-        setResult(output.result);
+        if (output.ok) {
+          toaster.success({
+            title: "計算完了",
+            description: `計算回数: ${output.data.result.iterations}`,
+            duration: 3000,
+          });
+          setParam(output.data.param);
+          setResult(output.data.result);
+        } else {
+          toaster.error({
+            title: "計算失敗",
+            description: `${output.data.kind}: ${output.data.msg}`,
+          });
+        }
         setState("idle");
       }
     };
@@ -38,8 +51,9 @@ export default function App() {
         <ParameterForm />
         <MaterialTab />
       </Stack>
-      <ViewContainer output={{ param, result }} />
+      <ViewContainer param={param} result={result} />
       <AddMaterialModal />
+      <Toaster />
     </Flex>
   );
 }

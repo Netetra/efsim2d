@@ -1,7 +1,7 @@
 import type { Position } from "deck.gl";
 import { LineLayer } from "@deck.gl/layers";
 import type { LineStyle } from ".";
-import type { Param } from "@lib/api";
+import type { SimulationParam } from "@lib/api";
 
 type GridLine = {
   from: Position;
@@ -10,7 +10,7 @@ type GridLine = {
 };
 
 export interface Props {
-  param: Param;
+  param: SimulationParam;
 }
 
 function axis_lines(

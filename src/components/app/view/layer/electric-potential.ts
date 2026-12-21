@@ -1,10 +1,14 @@
 import { PolygonLayer } from "@deck.gl/layers";
-import { type Param, type PotentialPoint, type Result } from "@lib/api";
+import {
+  type SimulationParam,
+  type PotentialPoint,
+  type SimulationResult,
+} from "@lib/api";
 import { get_color } from "@src/util";
 
 export interface Props {
-  param: Param;
-  result: Result | null;
+  param: SimulationParam;
+  result: SimulationResult | null;
 }
 
 export function ElectricPotentialLayer({ param, result }: Props): PolygonLayer {

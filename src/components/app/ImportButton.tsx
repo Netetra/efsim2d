@@ -3,6 +3,8 @@ import { LuFileInput } from "react-icons/lu";
 import { use, useEffect } from "react";
 import { ParameterContext } from "@src/contexts";
 import { parse_param } from "@src/schema";
+import { toaster } from "../ui/toaster";
+import { ParameterImportError } from "@src/error";
 
 export function ImportButton() {
   const { setParam } = use(ParameterContext)!;
@@ -17,8 +19,16 @@ export function ImportButton() {
       if (file) {
         const content = await file.text();
         const json = JSON.parse(content);
-        const param = parse_param(json);
-        setParam(param);
+        try {
+          const param = parse_param(json);
+          setParam(param);
+          return;
+        } catch {
+          toaster.error({
+            title: "パラメータ取り込み失敗",
+            description: `${ParameterImportError.kind}: ${ParameterImportError.msg}`,
+          });
+        }
         file_upload.clearFiles();
       }
     };

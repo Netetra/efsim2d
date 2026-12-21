@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { Param } from "@lib/api";
+import type { SimulationParam } from "@lib/api";
 import type { Contour } from "@lib/world";
 
 export const PointSchema = z.object({
@@ -68,11 +68,12 @@ export const ParamSchema = z.discriminatedUnion("solver_method", [
   FDMParamSchema,
 ]);
 
-type _Check = z.infer<typeof ParamSchema> extends Param ? true : never;
+type _Check =
+  z.infer<typeof ParamSchema> extends SimulationParam ? true : never;
 const _check: _Check = true;
 void _check;
 
-export function parse_param(json: unknown): Param {
+export function parse_param(json: unknown): SimulationParam {
   return ParamSchema.parse(json);
 }
 

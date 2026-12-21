@@ -16,21 +16,21 @@ export type FDMParam = BaseParam<"FDM"> & {
   step: number;
 };
 
-export type Param = FDMParam;
+export type SimulationParam = FDMParam;
 
 export type PotentialPoint = {
   position: Point;
   potential: number;
 };
 
-export type Result = {
+export type SimulationResult = {
   iterations: number;
   potentials: PotentialPoint[];
   potential_min: number;
   potential_max: number;
 };
 
-export type Output = {
-  param: Param;
-  result: Result | null;
+export type SimulationOutput = {
+  param: SimulationParam;
+  result: SimulationResult;
 };

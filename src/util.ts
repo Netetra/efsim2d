@@ -118,7 +118,12 @@ function segment_intersect(p1: Point, p2: Point, q1: Point, q2: Point) {
 }
 
 export function to_contour(json: unknown): Contour | null {
-  const contour = parse_contour(json);
+  let contour: Contour;
+  try {
+    contour = parse_contour(json);
+  } catch {
+    return null;
+  }
   if (contour.length < 3 + 1) {
     return null;
   }
