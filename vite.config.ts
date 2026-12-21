@@ -16,6 +16,13 @@ export default defineConfig({
   devtools: {
     apply: "serve",
   },
+  build: {
+    rolldownOptions: {
+      output: {
+        preserveModules: true,
+      },
+    }
+  },
   plugins: [
     react(),
     babel({ presets: [reactCompilerPreset()] }),
