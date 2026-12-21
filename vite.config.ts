@@ -17,10 +17,18 @@ export default defineConfig({
     apply: "serve",
   },
   build: {
+    chunkSizeWarningLimit: 1000,
     rolldownOptions: {
       output: {
-        preserveModules: true,
-      },
+        codeSplitting: {
+          groups: [
+            { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/ },
+            { name: 'deckgl', test: /node_modules[\\/]@(deck\.gl|luma\.gl|loaders\.gl|math\.gl|probe\.gl)[\\/]|mjolnir/ },
+            { name: 'chakra', test: /node_modules[\\/]@(chakra-ui|ark-ui|zag-js|emotion)[\\/]/ },
+            { name: 'vendor', test: /node_modules/ },
+          ],
+        },
+      }
     }
   },
   plugins: [
