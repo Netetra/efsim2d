@@ -6,16 +6,18 @@ export async function simulator(
   param: SimulationParam,
 ): Promise<Result<SimulationOutput>> {
   switch (param.solver_method) {
-    case "FDM":
+    case "FDM": {
       switch (param.boundary_rule) {
-        case "dirichlet":
+        case "dirichlet": {
           const output = await fdm_dirichlet.solver_call(param);
           if (output.ok) {
             return { ok: true, data: { param, result: output.data } };
           } else {
             return output;
           }
+        }
       }
+    }
   }
   return { ok: false, data: UnsupportedSolverError };
 }

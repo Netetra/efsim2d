@@ -1,7 +1,7 @@
 import { Card, Editable, HStack, Text } from "@chakra-ui/react";
 import type { Electrode, Insulator, Material } from "@lib/world";
 import { NumericField } from "./NumericField";
-import { ParameterContext } from "@src/contexts";
+import { ParameterContext, StateContext } from "@src/contexts";
 import { use } from "react";
 import type { SimulationParam } from "@lib/api";
 import type { Draft, WritableNonArrayDraft } from "immer";
@@ -16,6 +16,7 @@ type DraftInsulator = WritableNonArrayDraft<Insulator>;
 type DraftMaterial = DraftElectrode | DraftInsulator;
 
 export function MaterialInfo({ material }: Props) {
+  const { state } = use(StateContext)!;
   const { setParam } = use(ParameterContext)!;
   const setElectrode = (cb: (de: DraftElectrode) => void) => {
     setParam((p: Draft<SimulationParam>) => {
@@ -39,12 +40,14 @@ export function MaterialInfo({ material }: Props) {
         break;
     }
   };
+  const disabled = state === "calculating";
   return (
     <Card.Root m="4">
       <Card.Body gap="2" padding="4">
         <Card.Title mt="1">
           <HStack>
             <Editable.Root
+              disabled={disabled}
               value={material.name}
               onValueChange={(v) => {
                 setMaterial((d) => (d.name = v.value));
@@ -62,11 +65,15 @@ export function MaterialInfo({ material }: Props) {
               color="gray.400"
               whiteSpace="nowrap"
             >{`id: ${material.id}`}</Text>
-            <DeleteMaterialButton material_id={material.id} />
+            <DeleteMaterialButton
+              disabled={disabled}
+              material_id={material.id}
+            />
           </HStack>
         </Card.Title>
         <HStack>
           <NumericField
+            disabled={disabled}
             value={material.position.x}
             onChange={(v) => {
               setMaterial((d) => (d.position.x = v));
@@ -75,6 +82,7 @@ export function MaterialInfo({ material }: Props) {
             unit="mm"
           />
           <NumericField
+            disabled={disabled}
             value={material.position.y}
             onChange={(v) => {
               setMaterial((d) => (d.position.y = v));
@@ -86,6 +94,7 @@ export function MaterialInfo({ material }: Props) {
         <HStack>
           {material.type === "electrode" && (
             <NumericField
+              disabled={disabled}
               value={material.potential}
               onChange={(v) => {
                 setElectrode((de) => (de.potential = v));
@@ -96,6 +105,7 @@ export function MaterialInfo({ material }: Props) {
           )}
           {material.type === "insulator" && (
             <NumericField
+              disabled={disabled}
               value={material.relative_permittivity}
               onChange={(v) => {
                 setInsulator(

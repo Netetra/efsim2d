@@ -7,6 +7,7 @@ export function AddMaterialButton() {
   const { state, setState } = use(StateContext)!;
   return (
     <Button
+      disabled={state === "calculating"}
       onClick={() => {
         if (state === "idle") {
           setState("add-material");

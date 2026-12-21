@@ -4,15 +4,16 @@ import { ParameterContext } from "@src/contexts";
 import { use } from "react";
 
 export interface Props {
+  disabled: boolean;
   material_id: MaterialId;
 }
 
-export function DeleteMaterialButton({ material_id }: Props) {
+export function DeleteMaterialButton({ disabled, material_id }: Props) {
   const { setParam } = use(ParameterContext)!;
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <CloseButton disabled={false} />
+        <CloseButton disabled={disabled} />
       </Menu.Trigger>
       <Portal>
         <Menu.Positioner>

@@ -1,8 +1,9 @@
 import type { SimulationParam } from "@lib/api";
-import { createContext, type ReactNode } from "react";
-import { useImmer, type Updater } from "use-immer";
+import { ParameterContext } from "@src/contexts";
+import type { ReactNode } from "react";
+import { useImmer } from "use-immer";
 
-export const INIT_PARAM: SimulationParam = {
+const INIT_PARAM: SimulationParam = {
   solver_method: "FDM",
   boundary_rule: "dirichlet",
   tolerance: 1e-3,
@@ -20,19 +21,12 @@ export const INIT_PARAM: SimulationParam = {
   },
 };
 
-export type ContextValue = {
-  param: SimulationParam;
-  setParam: Updater<SimulationParam>;
-};
-
-export const ParameterContext = createContext<ContextValue | null>(null);
-
 export interface Props {
   children: ReactNode;
 }
 
 export function ParameterProvider({ children }: Props) {
   const [param, setParam] = useImmer(INIT_PARAM);
-  const value: ContextValue = { param, setParam };
+  const value = { param, setParam };
   return <ParameterContext value={value}>{children}</ParameterContext>;
 }

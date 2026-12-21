@@ -38,6 +38,7 @@ export function ImportContourButton({ value, setValue }: Props) {
       }
     };
     file_import();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [file_upload]);
   return (
     <FileUpload.RootProvider value={file_upload}>

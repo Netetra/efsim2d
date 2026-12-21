@@ -33,7 +33,7 @@ function splits(zoom: number): number {
   return v;
 }
 
-function get_tooltip(info: PickingInfo): any {
+function get_tooltip(info: PickingInfo): { html: string } | null {
   if (!info.object) return null;
   return {
     html: potential_tooltip(info.object),

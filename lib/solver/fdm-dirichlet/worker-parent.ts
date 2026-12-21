@@ -82,7 +82,11 @@ const api = {
         let is_red = row % 2 === 0;
         for (let col = 1; col < cols - 1; col++) {
           const index = cols * row + col;
-          is_red ? red_indexs.push(index) : black_indexs.push(index);
+          if (is_red) {
+            red_indexs.push(index);
+          } else {
+            black_indexs.push(index);
+          }
           inner_indexs[k++] = index;
           is_red = !is_red;
         }

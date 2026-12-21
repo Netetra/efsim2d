@@ -3,18 +3,21 @@ import type { BoundaryRule, SolverMethod } from "@lib/api";
 import { Select } from "./Select";
 import { NumericField } from "./NumericField";
 import { use } from "react";
-import { ParameterContext } from "@src/contexts";
+import { ParameterContext, StateContext } from "@src/contexts";
 
 const SOLVER_METHODS = ["FDM"] as const satisfies readonly SolverMethod[];
 
 const BOUNDARY_RULES = ["dirichlet"] as const satisfies readonly BoundaryRule[];
 
 export function ParameterForm() {
+  const { state } = use(StateContext)!;
   const { param, setParam } = use(ParameterContext)!;
+  const disabled = state === "calculating";
   return (
     <Box>
       <HStack mx="4" mb="2">
         <Select
+          disabled={disabled}
           defaultValue={param.solver_method}
           values={SOLVER_METHODS}
           onChange={(v) => {
@@ -24,6 +27,7 @@ export function ParameterForm() {
           }}
         />
         <Select
+          disabled={disabled}
           defaultValue={param.boundary_rule}
           values={BOUNDARY_RULES}
           onChange={(v) => {
@@ -35,6 +39,7 @@ export function ParameterForm() {
       </HStack>
       <HStack mx="4" mb="2">
         <NumericField
+          disabled={disabled}
           value={param.world.height}
           onChange={(v) => {
             setParam((p) => {
@@ -45,6 +50,7 @@ export function ParameterForm() {
           unit="mm"
         />
         <NumericField
+          disabled={disabled}
           value={param.world.width}
           onChange={(v) => {
             setParam((p) => {
@@ -57,6 +63,7 @@ export function ParameterForm() {
       </HStack>
       <HStack mx="4" mb="2">
         <NumericField
+          disabled={disabled}
           value={param.omega_sor}
           onChange={(v) => {
             setParam((p) => {
@@ -66,6 +73,7 @@ export function ParameterForm() {
           field_name="加速係数"
         />
         <NumericField
+          disabled={disabled}
           value={param.step}
           onChange={(v) => {
             setParam((p) => {
@@ -78,6 +86,7 @@ export function ParameterForm() {
       </HStack>
       <HStack mx="4" mb="2">
         <NumericField
+          disabled={disabled}
           value={param.max_iterations}
           onChange={(v) => {
             setParam((p) => {
@@ -87,6 +96,7 @@ export function ParameterForm() {
           field_name="最大計算回数"
         />
         <NumericField
+          disabled={disabled}
           value={param.tolerance}
           onChange={(v) => {
             setParam((p) => {

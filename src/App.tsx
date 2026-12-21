@@ -39,9 +39,11 @@ export default function App() {
       }
     };
     simulation();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state]);
   useEffect(() => {
     setResult(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [param]);
   return (
     <Flex direction="row" height="100dvh" width="100vw">

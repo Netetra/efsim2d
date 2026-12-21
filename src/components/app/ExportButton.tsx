@@ -1,14 +1,15 @@
 import { Button, DownloadTrigger, Menu, Portal } from "@chakra-ui/react";
-import { ParameterContext } from "@src/contexts";
+import { ParameterContext, StateContext } from "@src/contexts";
 import { use } from "react";
 import { LuFileOutput } from "react-icons/lu";
 
 export function ExportButton() {
+  const { state } = use(StateContext)!;
   const { param } = use(ParameterContext)!;
   return (
     <Menu.Root>
       <Menu.Trigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" disabled={state === "calculating"}>
           <LuFileOutput />
           エクスポート
         </Button>

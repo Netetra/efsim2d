@@ -7,6 +7,7 @@ import {
 import { useMemo } from "react";
 
 export interface Props<T extends string> {
+  disabled: boolean;
   label?: string;
   defaultValue: Exclude<T, "">;
   values: readonly T[];
@@ -14,6 +15,7 @@ export interface Props<T extends string> {
 }
 
 export function Select<T extends string>({
+  disabled,
   label,
   defaultValue,
   values,
@@ -28,6 +30,7 @@ export function Select<T extends string>({
   );
   return (
     <ChakraSelect.Root
+      disabled={disabled}
       defaultValue={[defaultValue]}
       collection={collection}
       onValueChange={(e) => {
