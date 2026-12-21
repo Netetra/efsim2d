@@ -1,4 +1,5 @@
-export * from "./ViewContainer";
-export * from "./Toolbar";
-export * from "./ParameterForm";
-export * from "./MaterialTab";
+export { ViewContainer } from "./ViewContainer";
+export { Toolbar } from "./Toolbar";
+export { ParameterForm } from "./ParameterForm";
+export { MaterialTab } from "./MaterialTab";
+export { AddMaterialModal } from "./AddMaterialModal";

@@ -66,7 +66,7 @@ export function render_html(element: React.ReactElement): string {
   return html;
 }
 
-export function createId(length: number = 10): MaterialId {
+export function create_id(length: number = 10): MaterialId {
   const charset =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789";
   const array = new Uint32Array(length);

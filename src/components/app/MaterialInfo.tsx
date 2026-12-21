@@ -5,6 +5,7 @@ import { ParameterContext } from "@src/contexts";
 import { use } from "react";
 import type { Param } from "@lib/api";
 import type { Draft, WritableNonArrayDraft } from "immer";
+import { DeleteMaterialButton } from "./DeleteMaterialButton";
 
 export interface Props {
   material: Material;
@@ -61,6 +62,7 @@ export function MaterialInfo({ material }: Props) {
               color="gray.400"
               whiteSpace="nowrap"
             >{`id: ${material.id}`}</Text>
+            <DeleteMaterialButton material_id={material.id} />
           </HStack>
         </Card.Title>
         <HStack>

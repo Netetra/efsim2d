@@ -1,5 +1,6 @@
 import { Flex, Stack } from "@chakra-ui/react";
 import {
+  AddMaterialModal,
   MaterialTab,
   ParameterForm,
   Toolbar,
@@ -10,7 +11,6 @@ import { ParameterContext, StateContext } from "./contexts";
 import type { Result } from "@lib/api";
 import { useImmer } from "use-immer";
 import { simulator } from "@lib/simulator";
-import { AddMaterialModal } from "./components/app/AddMaterialModal";
 
 export default function App() {
   const { state, setState } = use(StateContext)!;
