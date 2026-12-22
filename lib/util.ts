@@ -39,13 +39,12 @@ export function is_inside_material(point: Point, material: Material): boolean {
   return inside;
 }
 
-export function minmax<T>(
-  objects: T[],
-  cb: (v: T) => number,
-): { min: number; max: number } {
+export function minmax(array: Float64Array<SharedArrayBuffer>): {
+  min: number;
+  max: number;
+} {
   let min: number = +Infinity;
   let max: number = -Infinity;
-  const array = objects.map((p) => cb(p));
   for (let i = 0; i < array.length; i++) {
     const v = array[i];
     if (v > max) max = v;

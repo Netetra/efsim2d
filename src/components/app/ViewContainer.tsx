@@ -33,10 +33,13 @@ function splits(zoom: number): number {
   return v;
 }
 
-function get_tooltip(info: PickingInfo): { html: string } | null {
-  if (!info.object) return null;
+function get_tooltip(
+  result: SimulationResult | null,
+  info: PickingInfo,
+): { html: string } | null {
+  if (!result) return null;
   return {
-    html: potential_tooltip(info.object),
+    html: potential_tooltip(result, info),
   };
 }
 
@@ -62,7 +65,7 @@ export function ViewContainer({ param, result }: Props) {
     flipY: false,
   });
   const layers = [
-    ElectricPotentialLayer({ param, result }),
+    result && ElectricPotentialLayer({ param, result }),
     MaterialContourLayer({ param }),
     gridEnabled &&
       GridLayer({ param, splits: splits(viewState.zoom as number) }),
@@ -78,7 +81,7 @@ export function ViewContainer({ param, result }: Props) {
     }),
     new InfoWidget({
       mode: "hover",
-      getTooltip: get_tooltip,
+      getTooltip: (info) => get_tooltip(result, info),
       arrow: false,
       style: {
         color: "#18181b",

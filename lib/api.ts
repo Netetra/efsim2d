@@ -24,8 +24,10 @@ export type PotentialPoint = {
 };
 
 export type SimulationResult = {
+  rows: number;
+  cols: number;
   iterations: number;
-  potentials: PotentialPoint[];
+  potentials: Float64Array<SharedArrayBuffer>;
   potential_min: number;
   potential_max: number;
 };

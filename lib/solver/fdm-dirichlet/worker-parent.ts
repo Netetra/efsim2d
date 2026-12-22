@@ -13,6 +13,13 @@ import type {
 } from "./worker-children";
 import { DONE_IDX, Phase, PHASE_IDX, SEQ_IDX } from "./constants";
 
+type SolverResult = {
+  iterations: number;
+  rows: number;
+  cols: number;
+  potentials: Float64Array<SharedArrayBuffer>;
+};
+
 const api = {
   // FDM ディリクレ境界条件 Red-Black SOR法
   async solver(
@@ -21,10 +28,7 @@ const api = {
     tolerance: number,
     max_iterations: number,
     omega_sor: number,
-  ): Promise<{
-    iterations: number;
-    raw_potentials: Float64Array<SharedArrayBuffer>;
-  }> {
+  ): Promise<SolverResult> {
     try {
       const rows = Math.floor(world.height / step) + 1;
       const cols = Math.floor(world.width / step) + 1;
@@ -210,7 +214,7 @@ const api = {
           if (done >= threads) break;
           Atomics.wait(control, DONE_IDX, done);
         }
-        return minmax(Array.from(errors), (v) => v).max;
+        return minmax(errors).max;
       };
 
       // 計算
@@ -231,7 +235,12 @@ const api = {
       await handle;
       await Promise.all(workers.map((w) => w.terminate()));
 
-      return { iterations, raw_potentials: potentials };
+      return {
+        iterations,
+        rows,
+        cols,
+        potentials,
+      };
     } catch (err) {
       if (err instanceof Error) {
         console.error(
